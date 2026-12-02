@@ -27,27 +27,27 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
       >
         <div class="opening-grid" aria-hidden="true"></div>
 
-        <div class="cartridge-card">
-          <div class="cartridge-top">
-            <span class="font-mono-tech text-[10px] font-bold tracking-[0.18em] uppercase text-slate-900">
-              KY • PORTFOLIO CARTRIDGE
+        <div class="studio-boot-card">
+          <div class="boot-top">
+            <span class="font-mono-tech text-[10px] font-medium tracking-[0.18em] uppercase text-slate-500">
+              AI SYSTEMS &amp; FULL-STACK STUDIO
             </span>
             <span class="led-dot" aria-hidden="true"></span>
           </div>
 
           <div class="opening-logo">
-            <div class="opening-crest" aria-hidden="true">
-              <span class="crest-dot"></span>
-              <span class="crest-k">K</span><span class="crest-y">Y</span>
+            <div class="opening-mark">
+              <span class="crest-dot" aria-hidden="true"></span>
+              <span class="mark-name">Kishan Kumar Yadav</span>
             </div>
           </div>
 
           <div class="opening-words" aria-hidden="true">
-            <span [class.active]="wordIndex() === 0">ENGINEERING</span>
-            <span class="dot">★</span>
+            <span [class.active]="wordIndex() === 0">ARCHITECTURE</span>
+            <span class="dot">/</span>
             <span [class.active]="wordIndex() === 1">INTELLIGENCE</span>
-            <span class="dot">★</span>
-            <span [class.active]="wordIndex() === 2">EXPERIENCE</span>
+            <span class="dot">/</span>
+            <span [class.active]="wordIndex() === 2">PRODUCTION</span>
           </div>
 
           <div class="opening-progress-track" aria-hidden="true">
@@ -60,7 +60,7 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
             (click)="skip()"
             aria-label="Skip intro animation"
           >
-            Skip Intro ▶
+            Skip Intro
           </button>
         </div>
       </div>
@@ -74,42 +74,43 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
         z-index: var(--z-loader);
         display: grid;
         place-items: center;
-        background: #faf9f5;
+        background: #faf9f6;
         transition: opacity 320ms var(--ease-out-expo), transform 320ms var(--ease-out-expo);
       }
 
       .opening-overlay--exiting {
         opacity: 0;
-        transform: scale(1.02);
+        transform: scale(1.015);
         pointer-events: none;
       }
 
       .opening-grid {
         position: absolute;
         inset: 0;
-        background-image: radial-gradient(rgba(15, 23, 42, 0.14) 1px, transparent 1px);
-        background-size: 24px 24px;
+        background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+        background-size: 28px 28px;
       }
 
-      .cartridge-card {
+      .studio-boot-card {
         position: relative;
         z-index: 2;
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 1.25rem;
-        padding: 1.75rem 2.25rem;
+        padding: 2rem 2.5rem;
         border-radius: 20px;
-        background: #ffffff;
-        border: 2.5px solid #0f172a;
-        box-shadow: 8px 8px 0px #0f172a;
-        animation: popIn 420ms var(--ease-spring) forwards;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        box-shadow: var(--shadow-lg);
+        animation: popIn 420ms var(--ease-out-expo) forwards;
       }
 
       @keyframes popIn {
         from {
           opacity: 0;
-          transform: translateY(14px) scale(0.95);
+          transform: translateY(12px) scale(0.97);
         }
         to {
           opacity: 1;
@@ -117,103 +118,98 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
         }
       }
 
-      .cartridge-top {
+      .boot-top {
         width: 100%;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1.5rem;
-        padding-bottom: 0.65rem;
-        border-bottom: 2px dashed rgba(15, 23, 42, 0.14);
+        gap: 2rem;
+        padding-bottom: 0.7rem;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.08);
       }
 
       .led-dot {
-        width: 9px;
-        height: 9px;
+        width: 8px;
+        height: 8px;
         border-radius: 9999px;
         background: #10b981;
-        border: 1.5px solid #0f172a;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
       }
 
-      .opening-crest {
+      .opening-mark {
         display: inline-flex;
         align-items: center;
-        gap: 0.45rem;
-        padding: 0.65rem 1.25rem;
-        border-radius: 14px;
-        background: #ffffff;
-        border: 2.5px solid #0f172a;
-        box-shadow: 5px 5px 0px #0f172a;
+        gap: 0.6rem;
+        padding: 0.55rem 1.15rem;
+        border-radius: 9999px;
+        background: #f8fafc;
+        border: 1px solid rgba(15, 23, 42, 0.08);
         font-family: var(--font-display);
-        font-size: 2rem;
-        font-weight: 800;
-        letter-spacing: 0.05em;
-        line-height: 1;
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+        line-height: 1.1;
       }
 
       .crest-dot {
-        width: 10px;
-        height: 10px;
+        width: 8px;
+        height: 8px;
         border-radius: 9999px;
-        background: #10b981;
-        border: 2px solid #0f172a;
+        background: #2563eb;
       }
-
-      .crest-k { color: #0f172a; }
-      .crest-y { color: #3b66f5; }
 
       .opening-words {
         display: flex;
         align-items: center;
-        gap: 0.6rem;
+        gap: 0.55rem;
         font-family: var(--font-mono);
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         letter-spacing: 0.14em;
-        color: #64748b;
+        color: #94a3b8;
 
         span.active {
           color: #0f172a;
-          font-weight: 700;
-          background: #fef3c7;
-          padding: 0.15rem 0.4rem;
-          border-radius: 4px;
+          font-weight: 600;
         }
 
         .dot {
-          color: #f59e0b;
+          color: rgba(15, 23, 42, 0.2);
         }
       }
 
       .opening-progress-track {
         width: 240px;
-        height: 10px;
+        height: 4px;
         border-radius: 9999px;
-        background: #eff2f8;
-        border: 2px solid #0f172a;
+        background: rgba(15, 23, 42, 0.07);
         overflow: hidden;
       }
 
       .opening-progress-bar {
         height: 100%;
-        background: linear-gradient(90deg, #3b66f5, #7c3aed, #0891b2);
+        background: linear-gradient(90deg, #2563eb, #6d28d9, #0891b2);
+        border-radius: 9999px;
         transition: width 160ms linear;
       }
 
       .opening-skip {
-        padding: 0.35rem 0.9rem;
-        border-radius: 8px;
-        background: #ffffff;
-        border: 1.5px solid #0f172a;
-        box-shadow: 2px 2px 0px #0f172a;
+        padding: 0.35rem 0.85rem;
+        border-radius: 9999px;
+        background: transparent;
+        border: 1px solid rgba(15, 23, 42, 0.12);
         font-family: var(--font-mono);
-        font-size: 0.7rem;
-        font-weight: 600;
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: #0f172a;
+        color: #475569;
         cursor: pointer;
+        transition: color 180ms ease, border-color 180ms ease;
 
         &:hover {
-          background: #fef9c3;
+          color: #0f172a;
+          border-color: rgba(15, 23, 42, 0.3);
         }
       }
     `,

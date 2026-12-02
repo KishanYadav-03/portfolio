@@ -14,9 +14,9 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       <div class="site-container">
         <div class="eng-header" appReveal>
           <div>
-            <span class="section-kicker">Collaboration Models</span>
+            <span class="section-kicker">08 / ENGAGEMENT MODELS</span>
             <h2 id="engagement-heading" class="heading-section mt-4">
-              Flexible Ways to <span class="text-gradient">Collaborate.</span>
+              Flexible Ways to <span class="text-accent-muted">Collaborate.</span>
             </h2>
           </div>
           <p class="text-lead max-w-xl m-0">
@@ -25,17 +25,17 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
           </p>
         </div>
 
-        <div class="eng-grid mt-10">
+        <div class="eng-grid mt-12">
           @for (model of models; track model.id; let idx = $index) {
             <article class="eng-row" appReveal [revealDelay]="idx * 55">
               <div class="eng-top">
-                <span class="font-mono-tech text-xs text-cyan-700">0{{ idx + 1 }}</span>
+                <span class="font-mono-tech text-xs font-medium text-blue-600">0{{ idx + 1 }}</span>
                 <span class="eng-tag">{{ model.tag }}</span>
               </div>
-              <h3 class="font-display text-xl font-semibold text-slate-900 mt-3 mb-2">
+              <h3 class="font-display text-xl font-semibold text-slate-950 mt-4 mb-2">
                 {{ model.title }}
               </h3>
-              <p class="text-sm text-slate-600 leading-relaxed mb-4">
+              <p class="text-sm text-slate-600 leading-relaxed mb-5">
                 {{ model.description }}
               </p>
               <div class="eng-foot">
@@ -47,13 +47,13 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
           }
         </div>
 
-        <div class="eng-cta-bar mt-10" appReveal>
-          <div class="flex items-center gap-3.5">
+        <div class="eng-cta-bar mt-8" appReveal>
+          <div class="flex items-center gap-4">
             <span class="eng-cta-icon">
               <lucide-icon [img]="handshakeIcon" class="w-5 h-5 text-blue-600" aria-hidden="true" />
             </span>
             <div>
-              <div class="font-display font-semibold text-slate-900">
+              <div class="font-display font-semibold text-slate-950">
                 Not sure which collaboration model fits best?
               </div>
               <p class="text-sm text-slate-600 m-0">
@@ -71,6 +71,12 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   `,
   styles: [
     `
+      .engagement-section {
+        background: var(--color-surface);
+        border-top: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
+      }
+
       .eng-header {
         display: flex;
         flex-direction: column;
@@ -88,10 +94,12 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .eng-grid {
         display: grid;
         grid-template-columns: 1fr;
-        border: 2.5px solid #0f172a;
-        border-radius: 18px;
+        gap: 1px;
+        background: var(--color-border);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-xl);
         overflow: hidden;
-        box-shadow: 6px 6px 0px #0f172a;
+        box-shadow: var(--shadow-sm);
       }
 
       @media (min-width: 768px) {
@@ -100,24 +108,15 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         }
       }
 
-      @media (min-width: 1200px) {
-        .eng-grid {
-          grid-template-columns: repeat(3, 1fr);
-        }
-      }
-
       .eng-row {
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        padding: 1.6rem;
+        padding: clamp(1.5rem, 3vw, 2.15rem);
         background: #ffffff;
-        border-right: 2px solid #0f172a;
-        border-bottom: 2px solid #0f172a;
         transition: background 180ms ease;
 
         &:hover {
-          background: #fefce8;
+          background: #fcfdff;
         }
       }
 
@@ -125,33 +124,36 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 1rem;
       }
 
       .eng-tag {
-        padding: 0.22rem 0.6rem;
-        border-radius: 6px;
-        background: #dbeafe;
-        border: 1.5px solid #0f172a;
         font-family: var(--font-mono);
-        font-size: 0.68rem;
-        font-weight: 700;
-        color: #0f172a;
+        font-size: 0.67rem;
+        font-weight: 500;
+        color: #1d4ed8;
+        padding: 0.22rem 0.65rem;
+        border-radius: 9999px;
+        background: rgba(37, 99, 235, 0.07);
+        border: 1px solid rgba(37, 99, 235, 0.14);
       }
 
       .eng-foot {
-        padding-top: 0.85rem;
-        border-top: 2px dashed rgba(15, 23, 42, 0.14);
+        margin-top: auto;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(15, 23, 42, 0.06);
       }
 
       .eng-cta-bar {
         display: flex;
         flex-direction: column;
+        align-items: flex-start;
         gap: 1.25rem;
-        padding: 1.5rem;
-        border-radius: 18px;
-        background: #fef3c7;
-        border: 2.5px solid #0f172a;
-        box-shadow: 6px 6px 0px #0f172a;
+        padding: 1.5rem 1.75rem;
+        border-radius: var(--radius-lg);
+        background: #ffffff;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
 
         @media (min-width: 768px) {
           flex-direction: row;
@@ -161,11 +163,11 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       }
 
       .eng-cta-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background: #ffffff;
-        border: 2px solid #0f172a;
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: rgba(37, 99, 235, 0.08);
+        border: 1px solid rgba(37, 99, 235, 0.16);
         display: grid;
         place-items: center;
         flex-shrink: 0;

@@ -1,6 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
-import { LucideAngularModule, Cpu, Database, Wrench, BookOpen, Globe, Play } from 'lucide-angular';
+import {
+  LucideAngularModule,
+  Cpu,
+  Database,
+  Wrench,
+  BookOpen,
+  Globe,
+  Play,
+  Activity,
+} from 'lucide-angular';
 import { GameStateService } from '../../core/services/game-state.service';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 
@@ -12,6 +21,19 @@ interface ArchNode {
   layer: string;
   summary: string;
   protocols: string[];
+}
+
+interface PositionedNode extends ArchNode {
+  index: number;
+  xPct: number;
+  yPct: number;
+}
+
+interface WireSegment {
+  id: string;
+  d: string;
+  fromIndex: number;
+  toIndex: number;
 }
 
 interface ArchMode {
@@ -26,7 +48,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
   {
     id: 'voice',
     title: 'AI Voice Agent',
-    subtitle: 'Low-latency telephony pipeline with real-time speech streaming and tool execution.',
+    subtitle: 'Full-duplex telephony pipeline with real-time speech streaming, interruption detection, and live tool calling.',
     nodes: [
       {
         id: 'caller',
@@ -236,12 +258,12 @@ const ARCHITECTURE_MODES: ArchMode[] = [
       <div class="site-container">
         <div class="arch-head" appReveal>
           <div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="quest-badge">CIRCUIT LAB</span>
-              <span class="section-kicker">04 / UNDER THE HOOD</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="section-kicker">04 / SYSTEM TOPOLOGY</span>
+              <span class="quest-badge">INTERACTIVE SIGNAL LAB</span>
             </div>
             <h2 id="arch-section-heading" class="heading-section mt-4">
-              Engineering Behind <span class="text-gradient">Intelligence.</span>
+              Architecture Behind <span class="text-accent-cobalt">Low-Latency AI.</span>
             </h2>
           </div>
 
@@ -262,83 +284,206 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         </div>
 
         <div class="arch-playground mt-10" appReveal [revealDelay]="90">
+          <!-- Topology Toolbar -->
           <div class="playground-topbar">
             <div>
-              <div class="font-display font-bold text-slate-900 text-lg">
-                {{ activeMode().title }} Circuit
+              <div class="flex items-center gap-2.5">
+                <span class="live-indicator" [class.live-indicator--running]="signalRunning()" aria-hidden="true"></span>
+                <span class="font-display font-semibold text-slate-950 text-lg">
+                  {{ activeMode().title }}
+                </span>
               </div>
               <p class="text-sm text-slate-600 mt-0.5 mb-0">{{ activeMode().subtitle }}</p>
-            </div>            
+            </div>
+
+            <button
+              type="button"
+              class="trace-btn"
+              [class.trace-btn--running]="signalRunning()"
+              (click)="fireTestSignal()"
+              [disabled]="signalRunning()"
+            >
+              <lucide-icon [img]="signalRunning() ? activityIcon : playIcon" class="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{{ signalRunning() ? 'Tracing Signal...' : 'Trace Live Signal' }}</span>
+            </button>
           </div>
 
-          <div
-            class="pipeline-grid"
-            [class.pipeline-grid--five]="activeMode().nodes.length === 5"
-            role="group"
-            aria-label="Pipeline stages"
-          >
+          <!-- Desktop Connected SVG Topology Diagram -->
+          <div class="topology-desktop-wrap">
+            <div
+              class="topology-canvas"
+              [class.topology-canvas--compact]="activeMode().nodes.length === 5"
+              role="group"
+              aria-label="Interactive system topology diagram"
+            >
+              <svg
+                class="topology-svg"
+                [attr.viewBox]="activeMode().nodes.length === 5 ? '0 0 1000 250' : '0 0 1000 320'"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="wireActiveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#2563eb" />
+                    <stop offset="100%" stop-color="#0891b2" />
+                  </linearGradient>
+                  <marker
+                    id="wireArrow"
+                    viewBox="0 0 10 10"
+                    refX="8"
+                    refY="5"
+                    markerWidth="5"
+                    markerHeight="5"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="rgba(15, 23, 42, 0.25)" />
+                  </marker>
+                  <marker
+                    id="wireArrowActive"
+                    viewBox="0 0 10 10"
+                    refX="8"
+                    refY="5"
+                    markerWidth="5.5"
+                    markerHeight="5.5"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+                  </marker>
+                </defs>
+
+                <!-- Duplex conversational return loop in voice mode -->
+                @if (activeModeId() === 'voice') {
+                  <path
+                    d="M 66 237 C 20 237 20 83 63 83"
+                    fill="none"
+                    stroke="rgba(8, 145, 178, 0.35)"
+                    stroke-width="1.5"
+                    stroke-dasharray="5 5"
+                    marker-end="url(#wireArrow)"
+                  />
+                }
+
+                <!-- Base connecting wires -->
+                @for (wire of wires(); track wire.id) {
+                  <path
+                    [attr.d]="wire.d"
+                    fill="none"
+                    [attr.stroke]="signalStep() >= wire.toIndex ? 'url(#wireActiveGrad)' : 'rgba(15, 23, 42, 0.14)'"
+                    [attr.stroke-width]="signalStep() >= wire.toIndex ? 2.5 : 1.75"
+                    [attr.marker-end]="signalStep() >= wire.toIndex ? 'url(#wireArrowActive)' : 'url(#wireArrow)'"
+                    class="wire-path"
+                  />
+
+                  @if (signalStep() === wire.toIndex || signalStep() === wire.fromIndex) {
+                    <path
+                      [attr.d]="wire.d"
+                      fill="none"
+                      stroke="#2563eb"
+                      stroke-width="3"
+                      stroke-dasharray="8 16"
+                      class="wire-flow-anim"
+                    />
+                  }
+                }
+              </svg>
+
+              @for (node of positionedNodes(); track node.id) {
+                <button
+                  type="button"
+                  class="topo-node"
+                  [class.topo-node--active]="selectedNode().id === node.id"
+                  [class.topo-node--lit]="signalStep() === node.index"
+                  [class.topo-node--passed]="signalStep() > node.index"
+                  [style.left.%]="node.xPct"
+                  [style.top.%]="node.yPct"
+                  (click)="selectNode(node.id)"
+                  [attr.aria-pressed]="selectedNode().id === node.id"
+                >
+                  <div class="topo-node-top">
+                    <span class="topo-layer">{{ node.layer }}</span>
+                    <span class="topo-step">0{{ node.index + 1 }}</span>
+                  </div>
+                  <div class="topo-label">{{ node.label }}</div>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Mobile Connected Vertical Flow (< 900px) -->
+          <div class="topology-mobile-list" role="group" aria-label="Pipeline stages">
             @for (node of activeMode().nodes; track node.id; let idx = $index) {
               <button
                 type="button"
-                class="pipe-node"
-                [class.pipe-node--active]="selectedNode().id === node.id"
-                [class.pipe-node--lit]="signalStep() === idx"
-                [class.pipe-node--passed]="signalStep() > idx"
+                class="mobile-node"
+                [class.mobile-node--active]="selectedNode().id === node.id"
+                [class.mobile-node--lit]="signalStep() === idx"
+                [class.mobile-node--passed]="signalStep() > idx"
                 (click)="selectNode(node.id)"
               >
-                <span class="pipe-layer">{{ node.layer }}</span>
-                <span class="pipe-name">{{ node.label }}</span>
-                <span class="pipe-step">0{{ idx + 1 }}</span>
-                <span class="pipe-pulse-bar" aria-hidden="true">
-                  <span class="pipe-pulse-dot" [style.--delay]="idx * 160 + 'ms'"></span>
-                </span>
+                <span class="mobile-step">0{{ idx + 1 }}</span>
+                <div class="min-w-0 flex-1 text-left">
+                  <div class="font-mono-tech text-[10px] font-medium uppercase tracking-wider text-blue-600">
+                    {{ node.layer }}
+                  </div>
+                  <div class="font-display font-semibold text-sm text-slate-900">
+                    {{ node.label }}
+                  </div>
+                </div>
               </button>
             }
           </div>
 
+          <!-- Voice AI Reasoning Tool Extensions -->
           @if (activeMode().agentExtensions; as extensions) {
-            <div class="extensions-panel">
-              <div class="extensions-label">
-                <lucide-icon [img]="cpuIcon" class="w-4 h-4 text-violet-700" aria-hidden="true" />
-                <span>Equipped Agent Tools (Connected to LLM / AI Agent)</span>
+            <div class="ext-bus mt-4">
+              <div class="ext-connector" aria-hidden="true">
+                <span class="ext-stem"></span>
+                <span class="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-full">
+                  LLM Orchestrator Connected Tooling
+                </span>
               </div>
-              <div class="extensions-grid">
+
+              <div class="ext-grid mt-3">
                 @for (ext of extensions; track ext.id) {
                   <button
                     type="button"
                     class="ext-node"
                     [class.ext-node--active]="selectedNode().id === ext.id"
                     (click)="selectNode(ext.id)"
+                    [attr.aria-pressed]="selectedNode().id === ext.id"
                   >
-                    <lucide-icon [img]="getExtIcon(ext.id)" class="w-4 h-4 text-blue-700" aria-hidden="true" />
-                    <span>{{ ext.label }}</span>
+                    <lucide-icon [img]="getExtIcon(ext.id)" class="w-4 h-4 text-violet-600 shrink-0" aria-hidden="true" />
+                    <div class="min-w-0 text-left">
+                      <div class="text-xs font-semibold text-slate-900 truncate">{{ ext.label }}</div>
+                      <div class="text-[11px] font-mono-tech text-slate-500">{{ ext.layer }}</div>
+                    </div>
                   </button>
                 }
               </div>
             </div>
           }
 
-          <div class="node-inspector" aria-live="polite">
-            <div class="inspector-main">
-              <div class="flex flex-wrap items-center gap-3">
-                <span class="quest-badge">{{ selectedNode().layer }}</span>
-                <h3 class="font-display text-lg font-bold text-slate-900 m-0">
+          <!-- Node Telemetry Inspector -->
+          <div class="node-inspector mt-6" aria-live="polite">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="font-mono-tech text-[11px] font-semibold uppercase tracking-[0.12em] text-blue-700">
+                  {{ selectedNode().layer }}
+                </span>
+                <span class="text-slate-300" aria-hidden="true">•</span>
+                <span class="font-display font-semibold text-slate-950 text-base">
                   {{ selectedNode().label }}
-                </h3>
+                </span>
               </div>
-              <p class="text-sm text-slate-700 mt-2.5 mb-0 leading-relaxed">
+              <p class="text-sm text-slate-600 mt-1.5 mb-0 leading-relaxed">
                 {{ selectedNode().summary }}
               </p>
             </div>
-            <div class="inspector-protocols">
-              <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                Key Protocols &amp; Tools
-              </span>
-              <div class="flex flex-wrap gap-2">
-                @for (proto of selectedNode().protocols; track proto) {
-                  <span class="tech-pill">{{ proto }}</span>
-                }
-              </div>
+
+            <div class="flex flex-wrap items-center md:justify-end gap-2">
+              @for (proto of selectedNode().protocols; track proto) {
+                <span class="tech-pill">{{ proto }}</span>
+              }
             </div>
           </div>
         </div>
@@ -348,9 +493,9 @@ const ARCHITECTURE_MODES: ArchMode[] = [
   styles: [
     `
       .arch-section {
-        background: #eff2f8;
-        border-top: 2px solid #0f172a;
-        border-bottom: 2px solid #0f172a;
+        background: var(--color-surface);
+        border-top: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
       }
 
       .arch-head {
@@ -370,44 +515,51 @@ const ARCHITECTURE_MODES: ArchMode[] = [
       .mode-tabs {
         display: inline-flex;
         flex-wrap: wrap;
-        gap: 0.45rem;
-        padding: 0.35rem;
-        border-radius: 12px;
-        background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 4px 4px 0px #0f172a;
-        flex-shrink: 0;
+        gap: 0.3rem;
+        padding: 0.3rem;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid var(--color-border);
+      }
+
+      @media (min-width: 768px) {
+        .mode-tabs {
+          flex-wrap: nowrap;
+          border-radius: 9999px;
+          flex-shrink: 0;
+        }
       }
 
       .mode-tab {
-        padding: 0.54rem 0.95rem;
-        border-radius: 8px;
-        border: 1.5px solid transparent;
+        padding: 0.45rem 0.95rem;
+        border-radius: 9999px;
+        border: none;
         background: transparent;
         font-family: var(--font-display);
-        font-size: 0.85rem;
-        font-weight: 600;
+        font-size: 0.8rem;
+        font-weight: 500;
+        white-space: nowrap;
         color: var(--color-text-secondary);
         cursor: pointer;
-        white-space: nowrap;
-        transition: all 150ms ease;
+        transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
 
-        &:hover { color: #0f172a; background: #f1f5f9; }
+        &:hover {
+          color: #0f172a;
+        }
 
         &.mode-tab--active {
+          background: #0f172a;
           color: #ffffff;
-          background: #3b66f5;
-          border-color: #0f172a;
-          box-shadow: 2px 2px 0px #0f172a;
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
         }
       }
 
       .arch-playground {
-        padding: clamp(1.25rem, 3vw, 2rem);
-        border-radius: 22px;
+        padding: clamp(1.25rem, 3vw, 2.25rem);
+        border-radius: var(--radius-xl);
         background: #ffffff;
-        border: 2.5px solid #0f172a;
-        box-shadow: 8px 8px 0px #0f172a;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-lg);
       }
 
       .playground-topbar {
@@ -416,161 +568,299 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        padding-bottom: 1.25rem;
-        border-bottom: 2px dashed rgba(15, 23, 42, 0.14);
+        padding-bottom: 1.35rem;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.08);
       }
 
-      .pipeline-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 0.85rem;
-        padding-block: 1.5rem;
-      }
-
-      @media (min-width: 640px) {
-        .pipeline-grid { grid-template-columns: repeat(2, 1fr); }
-      }
-
-      @media (min-width: 1024px) {
-        .pipeline-grid { grid-template-columns: repeat(4, 1fr); }
-        .pipeline-grid--five { grid-template-columns: repeat(5, 1fr); }
-      }
-
-      .pipe-node {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.25rem;
-        padding: 0.95rem 1rem 1.05rem;
-        border-radius: 12px;
-        background: #faf9f5;
-        border: 2px solid #0f172a;
-        box-shadow: 3px 3px 0px #0f172a;
-        text-align: left;
-        cursor: pointer;
-        overflow: hidden;
-        transition: transform 140ms ease, background 140ms ease, box-shadow 140ms ease;
-
-        &:hover {
-          transform: translate(-1px, -1px);
-          box-shadow: 4px 4px 0px #3b66f5;
-        }
-
-        &.pipe-node--active {
-          background: #dbeafe;
-          box-shadow: 4px 4px 0px #3b66f5;
-        }
-
-        &.pipe-node--lit {
-          background: #fef08a;
-          transform: scale(1.03);
-          box-shadow: 5px 5px 0px #0f172a;
-        }
-
-        &.pipe-node--passed {
-          background: #d1fae5;
-        }
-      }
-
-      .pipe-layer {
-        font-family: var(--font-mono);
-        font-size: 0.65rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: #1e40af;
-      }
-
-      .pipe-name {
-        font-family: var(--font-display);
-        font-size: 0.94rem;
-        font-weight: 700;
-        color: #0f172a;
-      }
-
-      .pipe-step {
-        position: absolute;
-        top: 0.65rem;
-        right: 0.75rem;
-        font-family: var(--font-mono);
-        font-size: 0.66rem;
-        font-weight: 700;
-        color: #64748b;
-      }
-
-      .pipe-pulse-bar {
-        position: relative;
-        width: 100%;
-        height: 4px;
-        margin-top: 0.45rem;
-        background: rgba(15, 23, 42, 0.12);
+      .live-indicator {
+        width: 8px;
+        height: 8px;
         border-radius: 9999px;
-        overflow: hidden;
+        background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+
+        &.live-indicator--running {
+          background: #2563eb;
+          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+          animation: pulseGlow 1s ease-in-out infinite;
+        }
       }
 
-      .pipe-pulse-dot {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 30%;
-        height: 100%;
-        border-radius: 9999px;
-        background: #3b66f5;
-        animation: pulseTravel 1.9s linear var(--delay, 0ms) infinite;
-      }
-
-      @keyframes pulseTravel {
-        0% { left: -30%; opacity: 0; }
-        20% { opacity: 1; }
-        85% { opacity: 1; }
-        100% { left: 100%; opacity: 0; }
-      }
-
-      .extensions-panel {
-        padding: 1rem 1.15rem;
-        margin-bottom: 1.35rem;
-        border-radius: 14px;
-        background: #f5f3ff;
-        border: 2px dashed #0f172a;
-      }
-
-      .extensions-label {
+      .trace-btn {
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
+        padding: 0.55rem 1.05rem;
+        border-radius: 9999px;
+        background: #0f172a;
+        color: #ffffff;
+        border: none;
         font-family: var(--font-mono);
         font-size: 0.72rem;
-        font-weight: 700;
-        color: #4c1d95;
-        margin-bottom: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: background 180ms ease, transform 180ms var(--ease-out-expo), opacity 180ms ease;
+
+        &:hover:not(:disabled) {
+          background: #2563eb;
+          transform: translateY(-1px);
+        }
+
+        &:disabled {
+          opacity: 0.8;
+          cursor: default;
+        }
       }
 
-      .extensions-grid {
+      .topology-desktop-wrap {
+        display: none;
+      }
+
+      .topology-mobile-list {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding-block: 1.25rem;
+        padding-left: 0.75rem;
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 1.75rem;
+          bottom: 1.75rem;
+          left: 1.8rem;
+          width: 1.5px;
+          background: rgba(15, 23, 42, 0.12);
+        }
+      }
+
+      @media (min-width: 900px) {
+        .topology-desktop-wrap {
+          display: block;
+          padding-block: 1.5rem 1rem;
+        }
+
+        .topology-mobile-list {
+          display: none;
+        }
+      }
+
+      .topology-canvas {
+        position: relative;
+        width: 100%;
+        height: 320px;
+        border-radius: 16px;
+        background:
+          radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px),
+          linear-gradient(180deg, #fafbfc 0%, #f4f7fb 100%);
+        background-size: 22px 22px, 100% 100%;
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        overflow: hidden;
+      }
+
+      .topology-canvas--compact {
+        height: 250px;
+      }
+
+      .topology-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .wire-path {
+        transition: stroke 220ms ease, stroke-width 220ms ease;
+      }
+
+      .wire-flow-anim {
+        animation: dashFlow 0.8s linear infinite;
+      }
+
+      @keyframes dashFlow {
+        to {
+          stroke-dashoffset: -24;
+        }
+      }
+
+      .topo-node {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: 185px;
+        padding: 0.75rem 0.9rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(15, 23, 42, 0.11);
+        box-shadow: var(--shadow-sm);
+        text-align: left;
+        cursor: pointer;
+        z-index: 2;
+        transition:
+          transform 180ms var(--ease-out-expo),
+          border-color 180ms ease,
+          box-shadow 180ms ease,
+          background 180ms ease;
+
+        &:hover {
+          transform: translate(-50%, calc(-50% - 2px));
+          border-color: rgba(37, 99, 235, 0.35);
+          box-shadow: var(--shadow-md);
+        }
+
+        &.topo-node--active {
+          border-color: #2563eb;
+          background: #eff6ff;
+          box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.25);
+        }
+
+        &.topo-node--lit {
+          background: #0f172a;
+          border-color: #0f172a;
+          transform: translate(-50%, calc(-50% - 3px)) scale(1.03);
+          box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.32);
+
+          .topo-layer { color: #60a5fa; }
+          .topo-step { color: #94a3b8; }
+          .topo-label { color: #ffffff; }
+        }
+
+        &.topo-node--passed:not(.topo-node--lit) {
+          border-color: rgba(5, 150, 105, 0.35);
+          background: #f0fdf4;
+        }
+      }
+
+      .topo-node-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+      }
+
+      .topo-layer {
+        font-family: var(--font-mono);
+        font-size: 0.6rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #2563eb;
+      }
+
+      .topo-step {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 500;
+        color: #94a3b8;
+      }
+
+      .topo-label {
+        font-family: var(--font-display);
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: #0f172a;
+        margin-top: 0.22rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mobile-node {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid rgba(15, 23, 42, 0.09);
+        cursor: pointer;
+
+        &.mobile-node--active {
+          border-color: #2563eb;
+          background: #eff6ff;
+        }
+
+        &.mobile-node--lit {
+          background: #0f172a;
+          border-color: #0f172a;
+          color: #ffffff;
+          .font-display { color: #ffffff; }
+        }
+
+        &.mobile-node--passed:not(.mobile-node--lit) {
+          background: #f0fdf4;
+          border-color: rgba(5, 150, 105, 0.3);
+        }
+      }
+
+      .mobile-step {
+        width: 28px;
+        height: 28px;
+        border-radius: 9999px;
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.14);
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-        gap: 0.6rem;
+        place-items: center;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: #0f172a;
+        flex-shrink: 0;
+      }
+
+      .ext-bus {
+        padding-top: 0.75rem;
+      }
+
+      .ext-connector {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .ext-stem {
+        width: 1.5px;
+        height: 14px;
+        background: linear-gradient(180deg, rgba(109, 40, 217, 0.45), rgba(109, 40, 217, 0.15));
+      }
+
+      .ext-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 640px) {
+        .ext-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+
+      @media (min-width: 1024px) {
+        .ext-grid { grid-template-columns: repeat(4, 1fr); }
       }
 
       .ext-node {
         display: flex;
         align-items: center;
-        gap: 0.55rem;
-        padding: 0.62rem 0.85rem;
-        border-radius: 10px;
-        background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 2px 2px 0px #0f172a;
-        font-family: var(--font-display);
-        font-size: 0.84rem;
-        font-weight: 600;
-        color: #0f172a;
+        gap: 0.7rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: 12px;
+        background: #faf9ff;
+        border: 1px solid rgba(109, 40, 217, 0.16);
         cursor: pointer;
+        transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
 
         &:hover,
         &.ext-node--active {
-          background: #dbeafe;
-          box-shadow: 3px 3px 0px #3b66f5;
+          transform: translateY(-2px);
+          background: #f5f3ff;
+          border-color: rgba(109, 40, 217, 0.45);
+          box-shadow: var(--shadow-sm);
         }
       }
 
@@ -578,10 +868,10 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         display: grid;
         grid-template-columns: 1fr;
         gap: 1.25rem;
-        padding: 1.25rem;
+        padding: 1.25rem 1.4rem;
         border-radius: 14px;
-        background: #eff2f8;
-        border: 2px solid #0f172a;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
       }
 
       @media (min-width: 768px) {
@@ -599,6 +889,7 @@ export class ArchitectureSectionComponent implements OnDestroy {
   readonly modes = ARCHITECTURE_MODES;
   readonly cpuIcon = Cpu;
   readonly playIcon = Play;
+  readonly activityIcon = Activity;
 
   readonly activeModeId = signal<ArchModeId>('voice');
   readonly selectedNodeId = signal<string>('llm');
@@ -610,6 +901,89 @@ export class ArchitectureSectionComponent implements OnDestroy {
   readonly activeMode = computed(
     () => this.modes.find((m) => m.id === this.activeModeId()) ?? this.modes[0]
   );
+
+  readonly positionedNodes = computed<PositionedNode[]>(() => {
+    const nodes = this.activeMode().nodes;
+    if (nodes.length === 5) {
+      const coords = [
+        { xPct: 11, yPct: 50 },
+        { xPct: 30.5, yPct: 28 },
+        { xPct: 50, yPct: 50 },
+        { xPct: 69.5, yPct: 28 },
+        { xPct: 89, yPct: 50 },
+      ];
+      return nodes.map((node, index) => ({
+        ...node,
+        index,
+        xPct: coords[index].xPct,
+        yPct: coords[index].yPct,
+      }));
+    }
+
+    // 8-node full-duplex snake topology: top L->R (0..3), bottom R->L (4..7)
+    const coords = [
+      { xPct: 15, yPct: 26 },
+      { xPct: 38.3, yPct: 26 },
+      { xPct: 61.7, yPct: 26 },
+      { xPct: 85, yPct: 26 },
+      { xPct: 85, yPct: 74 },
+      { xPct: 61.7, yPct: 74 },
+      { xPct: 38.3, yPct: 74 },
+      { xPct: 15, yPct: 74 },
+    ];
+    return nodes.map((node, index) => ({
+      ...node,
+      index,
+      xPct: coords[index]?.xPct ?? 50,
+      yPct: coords[index]?.yPct ?? 50,
+    }));
+  });
+
+  readonly wires = computed<WireSegment[]>(() => {
+    const nodes = this.positionedNodes();
+    const isCompact = nodes.length === 5;
+    const w = 1000;
+    const h = isCompact ? 250 : 320;
+    const halfX = 83;
+    const segments: WireSegment[] = [];
+
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const a = nodes[i];
+      const b = nodes[i + 1];
+      const ax = (a.xPct / 100) * w;
+      const ay = (a.yPct / 100) * h;
+      const bx = (b.xPct / 100) * w;
+      const by = (b.yPct / 100) * h;
+
+      let d: string;
+      if (!isCompact && i === 3) {
+        // Right-side U-turn curve connecting node 3 right edge down to node 4 right edge
+        const sx = ax + halfX;
+        const ex = bx + halfX + 4;
+        const pullX = Math.min(986, sx + 52);
+        d = `M ${sx} ${ay} C ${pullX} ${ay} ${pullX} ${by} ${ex} ${by}`;
+      } else if (Math.abs(ay - by) < 10) {
+        const dir = bx >= ax ? 1 : -1;
+        const sx = ax + dir * halfX;
+        const ex = bx - dir * (halfX + 4);
+        d = `M ${sx} ${ay} L ${ex} ${by}`;
+      } else {
+        const sx = ax + halfX;
+        const ex = bx - (halfX + 4);
+        const midX = (sx + ex) / 2;
+        d = `M ${sx} ${ay} C ${midX} ${ay} ${midX} ${by} ${ex} ${by}`;
+      }
+
+      segments.push({
+        id: `${a.id}-${b.id}`,
+        d,
+        fromIndex: i,
+        toIndex: i + 1,
+      });
+    }
+
+    return segments;
+  });
 
   readonly selectedNode = computed(() => {
     const mode = this.activeMode();

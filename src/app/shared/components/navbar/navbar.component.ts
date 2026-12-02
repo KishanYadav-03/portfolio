@@ -72,7 +72,6 @@ interface NavLinkItem {
         </ul>
 
         <div class="nav-actions">
-          <!-- Compact Game HUD XP Pill -->
           <div
             class="hud-xp-pill"
             [title]="'Level ' + game.level() + ' • ' + game.xp() + ' XP • ' + game.unlockedCount() + '/' + game.totalBadgesCount + ' Badges'"
@@ -81,7 +80,7 @@ interface NavLinkItem {
             <span class="hud-lvl">LVL {{ game.level() }}</span>
             <span class="hud-xp">
               <lucide-icon [img]="zapIcon" class="w-3 h-3 text-amber-600" aria-hidden="true" />
-              {{ game.xp() }} XP
+              {{ game.xp() }}
             </span>
             <span class="hud-badges">
               <lucide-icon [img]="trophyIcon" class="w-3 h-3 text-blue-600" aria-hidden="true" />
@@ -146,7 +145,7 @@ interface NavLinkItem {
         </div>
 
         <div class="mobile-hud-strip mt-4">
-          <span class="font-mono-tech text-xs font-bold text-slate-900">
+          <span class="font-mono-tech text-xs font-semibold text-slate-900">
             LVL {{ game.level() }} • {{ game.xp() }} XP
           </span>
           <span class="font-mono-tech text-xs text-blue-700 font-semibold">
@@ -190,18 +189,18 @@ interface NavLinkItem {
         right: 0;
         z-index: var(--z-header);
         transition:
-          background-color 220ms ease,
-          border-color 220ms ease,
-          box-shadow 220ms ease;
-        border-bottom: 2px solid transparent;
+          background-color 240ms ease,
+          border-color 240ms ease,
+          box-shadow 240ms ease;
+        border-bottom: 1px solid transparent;
       }
 
       .nav-shell--scrolled {
-        background: rgba(250, 249, 245, 0.94);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom-color: #0f172a;
-        box-shadow: 0 4px 0 rgba(15, 23, 42, 0.06);
+        background: rgba(250, 249, 246, 0.86);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom-color: rgba(15, 23, 42, 0.08);
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
       }
 
       .scroll-progress-bar {
@@ -209,9 +208,9 @@ interface NavLinkItem {
         top: 0;
         left: 0;
         right: 0;
-        height: 3px;
+        height: 2px;
         transform-origin: left center;
-        background: linear-gradient(90deg, #3b66f5, #7c3aed, #f59e0b);
+        background: var(--gradient-accent);
         pointer-events: none;
       }
 
@@ -231,21 +230,21 @@ interface NavLinkItem {
       .brand-wordmark {
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.55rem;
         font-family: var(--font-display);
         font-size: 1rem;
-        font-weight: 800;
-        letter-spacing: -0.02em;
+        font-weight: 700;
+        letter-spacing: -0.025em;
         color: #0f172a;
         white-space: nowrap;
       }
 
       .brand-dot {
-        width: 9px;
-        height: 9px;
+        width: 8px;
+        height: 8px;
         border-radius: 9999px;
-        background: #10b981;
-        border: 1.5px solid #0f172a;
+        background: #059669;
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
         flex-shrink: 0;
       }
 
@@ -253,12 +252,12 @@ interface NavLinkItem {
         display: none;
         list-style: none;
         margin: 0;
-        padding: 0.3rem;
-        border-radius: 12px;
-        background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 3px 3px 0px #0f172a;
-        gap: 0.2rem;
+        padding: 0.28rem;
+        border-radius: var(--radius-full);
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(15, 23, 42, 0.09);
+        box-shadow: var(--shadow-sm);
+        gap: 0.15rem;
       }
 
       @media (min-width: 1024px) {
@@ -271,25 +270,29 @@ interface NavLinkItem {
       .nav-link {
         display: inline-flex;
         align-items: center;
-        padding: 0.38rem 0.78rem;
-        font-family: var(--font-display);
+        padding: 0.42rem 0.88rem;
+        font-family: var(--font-body);
         font-size: 0.85rem;
-        font-weight: 600;
+        font-weight: 500;
         color: var(--color-text-secondary);
         text-decoration: none;
-        border-radius: 8px;
-        transition: background 150ms ease, color 150ms ease;
+        border-radius: var(--radius-full);
+        transition: background 160ms ease, color 160ms ease;
 
         &:hover {
-          background: #eff2f8;
+          background: rgba(15, 23, 42, 0.04);
           color: #0f172a;
         }
       }
 
       .nav-link--active {
-        background: #fef3c7;
-        color: #0f172a;
-        border: 1.5px solid #0f172a;
+        background: #0f172a;
+        color: #ffffff;
+
+        &:hover {
+          background: #0f172a;
+          color: #ffffff;
+        }
       }
 
       .nav-actions {
@@ -301,16 +304,15 @@ interface NavLinkItem {
       .hud-xp-pill {
         display: none;
         align-items: center;
-        gap: 0.55rem;
-        padding: 0.38rem 0.7rem;
-        border-radius: 10px;
-        background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 2px 2px 0px #0f172a;
+        gap: 0.5rem;
+        padding: 0.36rem 0.72rem;
+        border-radius: var(--radius-full);
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(15, 23, 42, 0.09);
         font-family: var(--font-mono);
         font-size: 0.7rem;
-        font-weight: 700;
-        color: #0f172a;
+        font-weight: 600;
+        color: #334155;
       }
 
       @media (min-width: 1200px) {
@@ -320,10 +322,10 @@ interface NavLinkItem {
       }
 
       .hud-lvl {
-        padding: 0.12rem 0.4rem;
-        border-radius: 5px;
-        background: #dbeafe;
-        color: #1e40af;
+        padding: 0.12rem 0.45rem;
+        border-radius: var(--radius-full);
+        background: rgba(37, 99, 235, 0.1);
+        color: #1d4ed8;
       }
 
       .hud-xp,
@@ -337,21 +339,20 @@ interface NavLinkItem {
         display: none;
         align-items: center;
         gap: 0.45rem;
-        padding: 0.55rem 1.05rem;
-        border-radius: 10px;
-        background: #3b66f5;
-        border: 2px solid #0f172a;
-        box-shadow: 3px 3px 0px #0f172a;
+        padding: 0.56rem 1.15rem;
+        border-radius: var(--radius-full);
+        background: #0f172a;
         color: #ffffff;
         font-family: var(--font-display);
-        font-size: 0.86rem;
-        font-weight: 700;
+        font-size: 0.85rem;
+        font-weight: 600;
         text-decoration: none;
-        transition: transform 140ms ease, box-shadow 140ms ease;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
+        transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
 
         &:hover {
-          transform: translate(-1px, -1px);
-          box-shadow: 4px 4px 0px #0f172a;
+          background: #2563eb;
+          box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28);
         }
       }
 
@@ -367,10 +368,10 @@ interface NavLinkItem {
         justify-content: center;
         width: 42px;
         height: 42px;
-        border-radius: 10px;
+        border-radius: var(--radius-full);
         background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 3px 3px 0px #0f172a;
+        border: 1px solid var(--color-border-subtle);
+        box-shadow: var(--shadow-sm);
         color: #0f172a;
         cursor: pointer;
       }
@@ -386,6 +387,7 @@ interface NavLinkItem {
         inset: 0;
         z-index: calc(var(--z-drawer) - 1);
         background: rgba(15, 23, 42, 0.35);
+        backdrop-filter: blur(4px);
       }
 
       .mobile-drawer {
@@ -398,19 +400,15 @@ interface NavLinkItem {
         display: flex;
         flex-direction: column;
         padding: 1.4rem;
-        background: #faf9f5;
-        border-left: 2.5px solid #0f172a;
-        box-shadow: -6px 0 0 rgba(15, 23, 42, 0.14);
+        background: #faf9f6;
+        border-left: 1px solid var(--color-border-subtle);
+        box-shadow: var(--shadow-lg);
         animation: slideInDrawer 260ms var(--ease-out-expo) forwards;
       }
 
       @keyframes slideInDrawer {
-        from {
-          transform: translateX(100%);
-        }
-        to {
-          transform: translateX(0);
-        }
+        from { transform: translateX(100%); }
+        to { transform: translateX(0); }
       }
 
       .mobile-drawer-head {
@@ -418,7 +416,7 @@ interface NavLinkItem {
         align-items: center;
         justify-content: space-between;
         padding-bottom: 1rem;
-        border-bottom: 2px dashed rgba(15, 23, 42, 0.15);
+        border-bottom: 1px solid var(--color-border-subtle);
       }
 
       .mobile-drawer-head .mobile-toggle {
@@ -431,8 +429,8 @@ interface NavLinkItem {
         justify-content: space-between;
         padding: 0.65rem 0.85rem;
         border-radius: 10px;
-        background: #fef3c7;
-        border: 2px solid #0f172a;
+        background: rgba(37, 99, 235, 0.08);
+        border: 1px solid rgba(37, 99, 235, 0.2);
       }
 
       .mobile-nav-list {
@@ -441,7 +439,7 @@ interface NavLinkItem {
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
+        gap: 0.45rem;
       }
 
       .mobile-nav-link {
@@ -456,21 +454,24 @@ interface NavLinkItem {
         font-weight: 600;
         color: var(--color-text-secondary);
         background: #ffffff;
-        border: 2px solid transparent;
+        border: 1px solid var(--color-border-subtle);
 
         &:hover,
         &.mobile-nav-link--active {
-          color: #0f172a;
-          background: #dbeafe;
+          color: #ffffff;
+          background: #0f172a;
           border-color: #0f172a;
-          box-shadow: 3px 3px 0px #0f172a;
+
+          .mobile-index {
+            color: #93c5fd;
+          }
         }
       }
 
       .mobile-index {
         font-family: var(--font-mono);
         font-size: 0.74rem;
-        color: #3b66f5;
+        color: #2563eb;
       }
     `,
   ],

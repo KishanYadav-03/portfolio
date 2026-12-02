@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideAngularModule, ArrowUpRight, Play, Sparkles, Terminal } from 'lucide-angular';
+import { LucideAngularModule, ArrowUpRight, Sparkles, Terminal } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
 import { MotionService } from '../../core/services/motion.service';
 import { ProjectMockupComponent } from '../../shared/components/project-mockup/project-mockup.component';
@@ -22,30 +22,30 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       <div class="site-container">
         <div class="work-header" appReveal>
           <div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="quest-badge">CAMPAIGN MISSIONS</span>
+            <div class="flex flex-wrap items-center gap-3">
               <span class="section-kicker">03 / SELECTED WORK</span>
+              <span class="quest-badge">5 PRODUCTION SYSTEMS</span>
             </div>
             <h2 id="work-heading" class="heading-section mt-4">
-              Ideas Into <span class="text-gradient">Reality.</span>
+              Ideas Engineered Into <span class="text-accent-cobalt">Reality.</span>
             </h2>
           </div>
           <p class="text-lead max-w-xl m-0">
-            A selection of intelligent systems, software applications and technical solutions
-            demonstrating my engineering capabilities.
+            Flagship platforms, real-time voice infrastructure, and full-stack business systems
+            built for clarity, scale, and reliability.
           </p>
         </div>
 
-        <!-- Flagship Mission -->
+        <!-- Flagship Product Launch -->
         @if (flagshipProject) {
-          <article class="flagship-showcase mt-10" appReveal>
+          <article class="flagship-launch mt-12" appReveal>
             <div class="flagship-copy">
               <div class="flex flex-wrap items-center gap-3">
                 <span class="flagship-badge">
                   <lucide-icon [img]="sparklesIcon" class="w-3.5 h-3.5" aria-hidden="true" />
-                  MISSION 01 • FLAGSHIP BOSS
+                  01 • FLAGSHIP PLATFORM
                 </span>
-                <span class="font-mono-tech text-xs font-semibold text-blue-700">
+                <span class="font-mono-tech text-xs font-medium text-slate-500">
                   {{ flagshipProject.category }}
                 </span>
               </div>
@@ -53,49 +53,38 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
               <h3 class="heading-sub mt-4">{{ flagshipProject.title }}</h3>
               <p class="text-body mt-3">{{ flagshipProject.overview }}</p>
 
-              <div class="problem-solution mt-5">
-                <div class="ps-block">
-                  <span class="ps-label">Challenge</span>
+              <!-- Editorial Ruled Challenge / Architecture Split (Zero Nested Boxes) -->
+              <div class="launch-pillars mt-6">
+                <div class="pillar-item">
+                  <span class="pillar-label">The Challenge</span>
                   <p>{{ flagshipProject.businessProblem }}</p>
                 </div>
-                <div class="ps-block ps-block--sol">
-                  <span class="ps-label text-blue-700">Strategy</span>
+                <div class="pillar-item pillar-item--accent">
+                  <span class="pillar-label text-blue-700">Engineered Solution</span>
                   <p>{{ flagshipProject.solution }}</p>
                 </div>
               </div>
 
-              <div class="flex flex-wrap gap-2 mt-5">
+              <div class="flex flex-wrap gap-2 mt-6">
                 @for (tech of flagshipProject.techStack; track tech) {
                   <span class="tech-pill">{{ tech }}</span>
                 }
               </div>
 
-              <div class="flex flex-wrap items-center gap-3.5 mt-7">
+              <div class="flex flex-wrap items-center gap-4 mt-8">
                 <a [routerLink]="['/work', flagshipProject.slug]" class="btn-primary">
-                  <span>View Case Study</span>
+                  <span>Explore Full Case Study</span>
                   <lucide-icon [img]="arrowIcon" class="w-4 h-4" aria-hidden="true" />
                 </a>
 
-                @if (flagshipProject.videoUrl) {
-                  <a
-                    [href]="flagshipProject.videoUrl"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn-secondary"
-                  >
-                    <lucide-icon [img]="playIcon" class="w-4 h-4" aria-hidden="true" />
-                    <span>Watch Demo</span>
-                  </a>
-                } @else {
-                  <a
-                    href="#architecture"
-                    (click)="scrollToArchitecture($event)"
-                    class="btn-secondary"
-                  >
-                    <lucide-icon [img]="terminalIcon" class="w-4 h-4 text-blue-700" aria-hidden="true" />
-                    <span>Inspect Circuit Lab</span>
-                  </a>
-                }
+                <a
+                  href="#architecture"
+                  class="btn-secondary"
+                  (click)="scrollToArchitecture($event)"
+                >
+                  <lucide-icon [img]="terminalIcon" class="w-4 h-4 text-blue-600" aria-hidden="true" />
+                  <span>Inspect System Topology</span>
+                </a>
               </div>
             </div>
 
@@ -106,20 +95,25 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                 [previewBadge]="flagshipProject.previewBadge"
                 [thumbnailUrl]="flagshipProject.thumbnail"
               />
-              <div class="arch-strip mt-3">
-                @for (step of flagshipProject.architectureSummary; track step.label; let last = $last) {
-                  <span class="arch-chip">{{ step.label }}</span>
-                  @if (!last) {
-                    <span class="text-slate-600 font-mono-tech text-xs font-bold">→</span>
-                  }
-                }
+
+              <div class="arch-telemetry mt-4" aria-label="Flagship runtime pipeline stages">
+                <span class="font-mono-tech text-[10px] font-medium uppercase tracking-widest text-slate-400">
+                  Pipeline
+                </span>
+                <div class="arch-flow">
+                  <span class="arch-node">Voice / WebSocket Ingress</span>
+                  <span class="arch-arrow" aria-hidden="true">→</span>
+                  <span class="arch-node">LLM Orchestration</span>
+                  <span class="arch-arrow" aria-hidden="true">→</span>
+                  <span class="arch-node">RAG + Telephony Tools</span>
+                </div>
               </div>
             </div>
           </article>
         }
 
-        <!-- Alternating Missions 02–05 -->
-        <div class="alternating-projects mt-12">
+        <!-- Alternating Product Showcases 02–05 -->
+        <div class="alternating-projects mt-14">
           @for (project of secondaryProjects; track project.slug; let idx = $index) {
             <article
               class="project-row"
@@ -137,9 +131,12 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
               </div>
 
               <div class="project-info-col">
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <span class="quest-badge">MISSION 0{{ idx + 2 }}</span>
-                  <span class="font-mono-tech text-xs font-semibold text-blue-700">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="font-mono-tech text-xs font-semibold text-blue-600">
+                    0{{ idx + 2 }}
+                  </span>
+                  <span class="text-slate-300" aria-hidden="true">/</span>
+                  <span class="font-mono-tech text-xs font-medium uppercase tracking-wider text-slate-500">
                     {{ project.category }}
                   </span>
                 </div>
@@ -147,11 +144,11 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                 <h3 class="heading-sub mt-3">{{ project.title }}</h3>
                 <p class="text-body mt-3">{{ project.overview }}</p>
 
-                <div class="mt-4 p-3.5 rounded-xl bg-white border-2 border-slate-900 shadow-[3px_3px_0px_#0f172a]">
-                  <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-blue-700">
-                    Mission Strategy
+                <div class="solution-callout mt-5">
+                  <span class="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-blue-700">
+                    Architecture Focus
                   </span>
-                  <p class="text-sm text-slate-700 mt-1 mb-0">{{ project.solution }}</p>
+                  <p class="text-sm text-slate-600 mt-1 mb-0 leading-relaxed">{{ project.solution }}</p>
                 </div>
 
                 <div class="flex flex-wrap gap-2 mt-5">
@@ -160,13 +157,13 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                   }
                 </div>
 
-                <div class="mt-6 flex flex-wrap items-center gap-4">
+                <div class="mt-7 flex flex-wrap items-center gap-5">
                   <a [routerLink]="['/work', project.slug]" class="btn-secondary">
-                    <span>Enter Mission Dossier</span>
+                    <span>Read Case Study</span>
                     <lucide-icon [img]="arrowIcon" class="w-4 h-4" aria-hidden="true" />
                   </a>
                   @if (project.status) {
-                    <span class="font-mono-tech text-xs text-slate-600">
+                    <span class="font-mono-tech text-xs text-slate-500">
                       {{ project.status }}
                     </span>
                   }
@@ -180,6 +177,10 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   `,
   styles: [
     `
+      .work-section {
+        background: var(--color-bg);
+      }
+
       .work-header {
         display: flex;
         flex-direction: column;
@@ -194,22 +195,22 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         }
       }
 
-      .flagship-showcase {
+      .flagship-launch {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 2.25rem;
-        padding: clamp(1.5rem, 3vw, 2.5rem);
-        border-radius: 22px;
-        background: #ffffff;
-        border: 2.5px solid #0f172a;
-        box-shadow: 8px 8px 0px #0f172a;
+        gap: 2.5rem;
+        padding: clamp(1.75rem, 3.5vw, 3rem);
+        border-radius: var(--radius-xl);
+        background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-lg);
       }
 
       @media (min-width: 1024px) {
-        .flagship-showcase {
-          grid-template-columns: 1fr 1.05fr;
+        .flagship-launch {
+          grid-template-columns: 1fr 1.08fr;
           align-items: center;
-          gap: 3rem;
+          gap: 3.5rem;
         }
       }
 
@@ -217,97 +218,114 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        padding: 0.32rem 0.75rem;
-        border-radius: 6px;
-        background: #fef3c7;
-        border: 1.5px solid #0f172a;
-        box-shadow: 2px 2px 0px #0f172a;
+        padding: 0.3rem 0.75rem;
+        border-radius: 9999px;
+        background: rgba(37, 99, 235, 0.08);
+        border: 1px solid rgba(37, 99, 235, 0.18);
         font-family: var(--font-mono);
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: #0f172a;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: #1d4ed8;
       }
 
-      .problem-solution {
+      .launch-pillars {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 0.85rem;
+        gap: 1.1rem;
       }
 
       @media (min-width: 640px) {
-        .problem-solution {
+        .launch-pillars {
           grid-template-columns: 1fr 1fr;
+          gap: 1.5rem;
         }
       }
 
-      .ps-block {
-        padding: 0.85rem 1rem;
-        border-radius: 10px;
-        background: #faf9f5;
-        border: 1.5px solid #0f172a;
+      .pillar-item {
+        padding-left: 0.9rem;
+        border-left: 2px solid rgba(15, 23, 42, 0.12);
 
         p {
-          margin: 0.3rem 0 0;
-          font-size: 0.84rem;
-          line-height: 1.55;
+          margin: 0.35rem 0 0;
+          font-size: 0.85rem;
+          line-height: 1.6;
           color: var(--color-text-secondary);
         }
       }
 
-      .ps-block--sol {
-        background: #eff6ff;
+      .pillar-item--accent {
+        border-left-color: rgba(37, 99, 235, 0.45);
       }
 
-      .ps-label {
+      .pillar-label {
         font-family: var(--font-mono);
-        font-size: 0.68rem;
-        font-weight: 700;
+        font-size: 0.66rem;
+        font-weight: 600;
         letter-spacing: 0.1em;
         text-transform: uppercase;
         color: var(--color-text-muted);
       }
 
-      .arch-strip {
+      .arch-telemetry {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.7rem 0.95rem;
+        border-radius: 12px;
+        background: rgba(248, 250, 252, 0.9);
+        border: 1px solid rgba(15, 23, 42, 0.07);
+      }
+
+      .arch-flow {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 0.45rem;
       }
 
-      .arch-chip {
-        padding: 0.26rem 0.6rem;
-        border-radius: 6px;
-        background: #eff2f8;
-        border: 1.5px solid #0f172a;
+      .arch-node {
         font-family: var(--font-mono);
-        font-size: 0.68rem;
-        font-weight: 600;
-        color: #0f172a;
+        font-size: 0.67rem;
+        font-weight: 500;
+        color: #1e293b;
+      }
+
+      .arch-arrow {
+        color: #94a3b8;
+        font-size: 0.7rem;
       }
 
       .alternating-projects {
         display: flex;
         flex-direction: column;
-        gap: 3rem;
+        gap: 4rem;
       }
 
       .project-row {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 2rem;
+        gap: 2.25rem;
         align-items: center;
-        padding-top: 2.5rem;
-        border-top: 2px dashed rgba(15, 23, 42, 0.16);
+        padding-top: 3.25rem;
+        border-top: 1px solid var(--color-border);
       }
 
       @media (min-width: 1024px) {
         .project-row {
-          grid-template-columns: 1.02fr 0.98fr;
-          gap: 3.25rem;
+          grid-template-columns: 1.04fr 0.96fr;
+          gap: 3.75rem;
         }
 
         .project-row--reversed .project-visual-col { order: 2; }
         .project-row--reversed .project-info-col { order: 1; }
+      }
+
+      .solution-callout {
+        padding-left: 1rem;
+        border-left: 2px solid var(--color-accent-primary);
       }
     `,
   ],
@@ -317,7 +335,6 @@ export class FeaturedWorkSectionComponent {
   private readonly motion = inject(MotionService);
 
   readonly arrowIcon = ArrowUpRight;
-  readonly playIcon = Play;
   readonly sparklesIcon = Sparkles;
   readonly terminalIcon = Terminal;
 

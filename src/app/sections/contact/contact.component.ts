@@ -34,9 +34,9 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
       <div class="site-container contact-grid">
         <!-- Left Editorial Column -->
         <div class="contact-intro" appReveal>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="quest-badge">CO-OP QUEST TERMINAL</span>
-            <span class="section-kicker">08 / LET'S COLLABORATE</span>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="section-kicker">09 / LET'S COLLABORATE</span>
+            <span class="quest-badge">REMOTE GLOBAL DELIVERY</span>
           </div>
           <h2 id="contact-heading" class="heading-hero mt-4">
             <span class="block">Have an Idea?</span>
@@ -48,11 +48,10 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
           </p>
 
           <div class="info-notice mt-7">
-            <lucide-icon [img]="infoIcon" class="w-4 h-4 text-cyan-700 shrink-0 mt-0.5" aria-hidden="true" />
-            <p class="m-0 text-sm text-slate-700 leading-relaxed">
-              This static portfolio uses an email-based enquiry flow: submitting generates a
-              prefilled email and opens your default email application. No background submission
-              is sent automatically.
+            <lucide-icon [img]="infoIcon" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <p class="m-0 text-sm text-slate-600 leading-relaxed">
+              Submitting generates a prefilled email draft in your default mail client, or message
+              directly on WhatsApp for quick discussion.
             </p>
           </div>
 
@@ -306,12 +305,11 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
       .info-notice {
         display: flex;
         align-items: flex-start;
-        gap: 0.7rem;
-        padding: 0.95rem 1.1rem;
+        gap: 0.75rem;
+        padding: 1rem 1.15rem;
         border-radius: 12px;
-        background: #eff6ff;
-        border: 2px solid #0f172a;
-        box-shadow: 3px 3px 0px #0f172a;
+        background: rgba(37, 99, 235, 0.05);
+        border: 1px solid rgba(37, 99, 235, 0.14);
       }
 
       .channels-list {
@@ -323,34 +321,37 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
       .channel-link {
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.55rem 0.95rem;
-        border-radius: 10px;
+        gap: 0.55rem;
+        padding: 0.58rem 1rem;
+        border-radius: 9999px;
         background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 3px 3px 0px #0f172a;
-        font-size: 0.86rem;
-        font-weight: 600;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
+        font-size: 0.85rem;
+        font-weight: 500;
         color: var(--color-text-primary);
         text-decoration: none;
+        transition: border-color 180ms ease, transform 180ms var(--ease-out-expo), box-shadow 180ms ease;
 
         &:hover {
-          background: #fef9c3;
+          transform: translateY(-1px);
+          border-color: rgba(37, 99, 235, 0.3);
+          box-shadow: var(--shadow-md);
         }
       }
 
       .contact-form-card {
-        padding: clamp(1.35rem, 3vw, 2.2rem);
-        border-radius: 22px;
+        padding: clamp(1.5rem, 3.2vw, 2.5rem);
+        border-radius: var(--radius-xl);
         background: #ffffff;
-        border: 2.5px solid #0f172a;
-        box-shadow: 8px 8px 0px #0f172a;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-lg);
       }
 
       .enquiry-form {
         display: flex;
         flex-direction: column;
-        gap: 1.15rem;
+        gap: 1.2rem;
       }
 
       .form-row-two {
@@ -373,7 +374,8 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
 
       .field-label {
         font-family: var(--font-mono);
-        font-size: 0.72rem;
+        font-size: 0.7rem;
+        font-weight: 500;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--color-text-secondary);
@@ -381,10 +383,10 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
 
       .field-input {
         width: 100%;
-        padding: 0.74rem 0.9rem;
+        padding: 0.74rem 0.92rem;
         border-radius: 10px;
-        background: #faf9f5;
-        border: 2px solid #0f172a;
+        background: #f8fafc;
+        border: 1px solid rgba(15, 23, 42, 0.14);
         font-size: 0.92rem;
         color: var(--color-text-primary);
         transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
@@ -397,7 +399,7 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
           outline: none;
           background: #ffffff;
           border-color: var(--color-accent-primary);
-          box-shadow: 3px 3px 0px #3b66f5;
+          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
         }
 
         option {

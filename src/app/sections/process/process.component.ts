@@ -28,16 +28,17 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       <div class="site-container">
         <div class="process-head" appReveal>
           <div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="quest-badge">LEVEL PROGRESSION</span>
+            <div class="flex flex-wrap items-center gap-3">
               <span class="section-kicker">07 / HOW I WORK</span>
+              <span class="quest-badge">6-STAGE DELIVERY CADENCE</span>
             </div>
             <h2 id="process-heading" class="heading-section mt-4">
-              From Concept to <span class="text-gradient">Creation.</span>
+              From Concept to <span class="text-accent-cobalt">Creation.</span>
             </h2>
           </div>
           <p class="text-lead max-w-xl m-0">
-            Click any stage node to move the KY player token along the six-stage delivery map.
+            Select any milestone below to inspect deliverables across discovery, architecture,
+            iterative delivery, and long-term scale.
           </p>
         </div>
 
@@ -45,7 +46,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
           <div class="roadmap-line-bg" aria-hidden="true">
             <div
               class="roadmap-line-fill"
-              [style.--progress]="(activeCount() / stages.length) * 100 + '%'"
+              [style.--progress]="((activeCount() - 1) / (stages.length - 1)) * 100 + '%'"
             ></div>
           </div>
 
@@ -62,22 +63,26 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
               >
                 <div class="stage-marker">
                   @if (idx + 1 === activeCount()) {
-                    <span class="player-token font-mono-tech" title="Current Stage">KY</span>
+                    <span class="active-pulse" aria-hidden="true"></span>
                   } @else {
                     <span class="stage-num font-mono-tech">{{ stage.step }}</span>
                   }
                 </div>
                 <div class="stage-content">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-mono-tech text-[10px] font-bold text-blue-700">LVL {{ stage.step }}</span>
+                    <span class="font-mono-tech text-[10px] font-semibold uppercase tracking-wider text-blue-600">
+                      Phase {{ stage.step }}
+                    </span>
                     @if (idx + 1 === activeCount()) {
-                      <span class="font-mono-tech text-[10px] font-bold text-amber-700">★ ACTIVE</span>
+                      <span class="font-mono-tech text-[10px] font-semibold text-emerald-700">
+                        ACTIVE
+                      </span>
                     }
                   </div>
-                  <h3 class="font-display text-lg font-bold text-slate-900 m-0 mt-1">
+                  <h3 class="font-display text-base font-semibold text-slate-950 m-0 mt-1.5">
                     {{ stage.title }}
                   </h3>
-                  <p class="text-sm text-slate-600 mt-2 mb-3 leading-relaxed">
+                  <p class="text-sm text-slate-600 mt-2 mb-4 leading-relaxed">
                     {{ stage.description }}
                   </p>
                   <span class="deliverable-chip">{{ stage.deliverable }}</span>
@@ -92,9 +97,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   styles: [
     `
       .process-section {
-        background: #eff2f8;
-        border-top: 2px solid #0f172a;
-        border-bottom: 2px solid #0f172a;
+        background: var(--color-bg);
       }
 
       .process-head {
@@ -115,32 +118,33 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 
       .roadmap-line-bg {
         position: absolute;
-        top: 16px;
-        left: 21px;
-        bottom: 16px;
-        width: 4px;
-        background: rgba(15, 23, 42, 0.14);
+        top: 18px;
+        left: 19px;
+        bottom: 18px;
+        width: 2px;
+        background: rgba(15, 23, 42, 0.1);
         border-radius: 9999px;
 
         @media (min-width: 1024px) {
           top: 20px;
-          left: 22px;
-          right: calc((100% - 5rem) / 6 - 22px);
+          left: 20px;
+          right: calc((100% - 5rem) / 6 - 20px);
           bottom: auto;
           width: auto;
-          height: 4px;
+          height: 2px;
         }
       }
 
       .roadmap-line-fill {
         width: 100%;
         height: var(--progress, 100%);
-        background: #3b66f5;
+        background: linear-gradient(180deg, #2563eb, #6d28d9);
         transition: width 360ms var(--ease-out-expo), height 360ms var(--ease-out-expo);
 
         @media (min-width: 1024px) {
           height: 100%;
           width: var(--progress, 100%);
+          background: linear-gradient(90deg, #2563eb, #6d28d9);
         }
       }
 
@@ -174,60 +178,67 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       }
 
       .stage-marker {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
+        width: 40px;
+        height: 40px;
+        border-radius: 9999px;
         background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 3px 3px 0px #0f172a;
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        box-shadow: var(--shadow-sm);
         display: grid;
         place-items: center;
         flex-shrink: 0;
-        transition: transform 200ms ease, background 200ms ease;
+        transition: transform 200ms var(--ease-out-expo), background 200ms ease, border-color 200ms ease;
       }
 
       .stage-num {
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: #0f172a;
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: #475569;
       }
 
-      .player-token {
-        font-size: 0.8rem;
-        font-weight: 800;
-        color: #0f172a;
+      .active-pulse {
+        width: 10px;
+        height: 10px;
+        border-radius: 9999px;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25);
       }
 
       .stage-content {
         flex: 1;
         display: flex;
         flex-direction: column;
-        padding: 1.15rem;
-        border-radius: 14px;
-        background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 4px 4px 0px #0f172a;
+        padding: 1.2rem;
+        border-radius: var(--radius-md);
+        background: rgba(255, 255, 255, 0.75);
+        border: 1px solid var(--color-border);
         width: 100%;
-        transition: transform 160ms ease, background 160ms ease;
+        transition: transform 180ms var(--ease-out-expo), background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
       }
 
       .stage-node--lit {
         .stage-marker {
-          background: #dbeafe;
+          background: #eff6ff;
+          border-color: rgba(37, 99, 235, 0.35);
+          .stage-num { color: #1d4ed8; }
         }
         .stage-content {
           background: #ffffff;
+          box-shadow: var(--shadow-sm);
         }
       }
 
       .stage-node--current {
         .stage-marker {
-          background: #fef08a;
-          transform: translateY(-3px) scale(1.08);
+          background: #2563eb;
+          border-color: #2563eb;
+          transform: translateY(-2px) scale(1.06);
+          box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);
         }
         .stage-content {
-          background: #fefce8;
-          box-shadow: 5px 5px 0px #3b66f5;
+          background: #ffffff;
+          border-color: rgba(37, 99, 235, 0.35);
+          box-shadow: var(--shadow-md);
         }
       }
 
@@ -235,14 +246,14 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         display: inline-block;
         margin-top: auto;
         align-self: flex-start;
-        padding: 0.22rem 0.55rem;
+        padding: 0.24rem 0.58rem;
         border-radius: 6px;
-        background: #eff2f8;
-        border: 1.5px solid #0f172a;
+        background: var(--color-surface);
+        border: 1px solid rgba(15, 23, 42, 0.08);
         font-family: var(--font-mono);
-        font-size: 0.66rem;
-        font-weight: 600;
-        color: #0f172a;
+        font-size: 0.65rem;
+        font-weight: 500;
+        color: #334155;
       }
     `,
   ],

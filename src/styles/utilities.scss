@@ -1,4 +1,4 @@
-// Tactile Game UI Utilities (Light Theme)
+// Shared Layout, Glass, Button & Surface Utilities — Refined Light Studio
 
 .site-container {
   width: 100%;
@@ -10,49 +10,36 @@
 .section-block {
   position: relative;
   padding-block: var(--space-section);
+  scroll-margin-top: 84px;
 }
 
 .glass-panel {
-  background: #ffffff;
-  border: 2px solid var(--color-ink);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--color-border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--shadow-md);
-}
-
-.game-card {
-  background: #ffffff;
-  border: 2px solid var(--color-ink);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  transition: transform var(--duration-fast) var(--ease-out-expo), box-shadow var(--duration-fast) ease;
-
-  &:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-lg);
-  }
 }
 
 .tech-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.34rem 0.72rem;
-  border-radius: var(--radius-xs);
-  background: #ffffff;
-  border: 1.5px solid var(--color-ink);
-  box-shadow: 2px 2px 0px #0f172a;
+  gap: 0.35rem;
+  padding: 0.3rem 0.68rem;
+  border-radius: var(--radius-full);
+  background: rgba(15, 23, 42, 0.035);
+  border: 1px solid rgba(15, 23, 42, 0.08);
   font-family: var(--font-mono);
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  color: var(--color-ink);
+  color: var(--color-text-secondary);
   white-space: nowrap;
-  transition: transform var(--duration-fast) ease, background var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+  transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease, background var(--duration-fast) ease;
 
   &:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0px #3b66f5;
-    border-color: #3b66f5;
-    color: #1e40af;
-    background: #eff6ff;
+    border-color: rgba(37, 99, 235, 0.35);
+    color: var(--color-accent-primary);
+    background: rgba(37, 99, 235, 0.06);
   }
 }
 
@@ -62,33 +49,36 @@
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  padding: 0.82rem 1.5rem;
-  border-radius: var(--radius-sm);
-  background: #3b66f5;
+  padding: 0.85rem 1.55rem;
+  border-radius: var(--radius-full);
+  background: #0f172a;
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: 0.94rem;
-  font-weight: 700;
+  font-size: 0.92rem;
+  font-weight: 600;
   letter-spacing: -0.01em;
-  border: 2px solid #0f172a;
-  box-shadow: 4px 4px 0px #0f172a;
+  border: 1px solid #0f172a;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
   cursor: pointer;
   text-decoration: none;
-  transition: transform var(--duration-fast) var(--ease-out-expo), box-shadow var(--duration-fast) ease, background var(--duration-fast) ease;
+  transition:
+    transform var(--duration-fast) var(--ease-out-expo),
+    box-shadow var(--duration-base) ease,
+    background var(--duration-fast) ease;
 
   &:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0px #0f172a;
-    background: #2f57e6;
+    transform: translateY(-2px);
+    background: #2563eb;
+    border-color: #2563eb;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.28);
   }
 
   &:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0px #0f172a;
+    transform: translateY(0);
   }
 
   &:disabled {
-    opacity: 0.65;
+    opacity: 0.6;
     cursor: not-allowed;
     transform: none;
   }
@@ -100,46 +90,48 @@
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  padding: 0.82rem 1.5rem;
-  border-radius: var(--radius-sm);
+  padding: 0.85rem 1.55rem;
+  border-radius: var(--radius-full);
   background: #ffffff;
   color: #0f172a;
   font-family: var(--font-display);
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  border: 2px solid #0f172a;
-  box-shadow: 4px 4px 0px #0f172a;
+  border: 1px solid var(--color-border-medium);
+  box-shadow: var(--shadow-sm);
   cursor: pointer;
   text-decoration: none;
-  transition: transform var(--duration-fast) var(--ease-out-expo), box-shadow var(--duration-fast) ease, background var(--duration-fast) ease;
+  transition:
+    border-color var(--duration-fast) ease,
+    background var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out-expo);
 
   &:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0px #0f172a;
-    background: #fef9c3;
+    transform: translateY(-2px);
+    background: #f8fafc;
+    border-color: rgba(37, 99, 235, 0.45);
+    box-shadow: var(--shadow-md);
   }
 
   &:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0px #0f172a;
+    transform: translateY(0);
   }
 }
 
 .quest-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: var(--radius-xs);
-  background: #fef3c7;
-  border: 1.5px solid #0f172a;
-  box-shadow: 2px 2px 0px #0f172a;
+  gap: 0.35rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: var(--radius-full);
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.2);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  color: #0f172a;
+  color: #1d4ed8;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
 }
 
 .skip-link {
@@ -149,11 +141,10 @@
   z-index: 200;
   padding: 0.75rem 1.15rem;
   border-radius: var(--radius-sm);
-  background: var(--color-accent-primary);
+  background: #0f172a;
   color: #ffffff;
-  border: 2px solid #0f172a;
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   transition: top var(--duration-fast) ease;
 

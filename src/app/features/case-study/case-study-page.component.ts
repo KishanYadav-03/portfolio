@@ -356,15 +356,16 @@ import { ProjectMockupComponent } from '../../shared/components/project-mockup/p
       }
 
       .cs-card {
-        padding: 1.5rem;
-        border-radius: 16px;
+        padding: 1.65rem;
+        border-radius: var(--radius-lg);
         background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 4px 4px 0px #0f172a;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
       }
 
       .cs-card--accent {
-        background: #eff6ff;
+        background: linear-gradient(155deg, #f8faff 0%, #eff6ff 100%);
+        border-color: rgba(37, 99, 235, 0.18);
       }
 
       .cs-card-label {
@@ -409,10 +410,10 @@ import { ProjectMockupComponent } from '../../shared/components/project-mockup/p
 
       .arch-card {
         padding: 1.25rem;
-        border-radius: 14px;
+        border-radius: var(--radius-md);
         background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 4px 4px 0px #0f172a;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
       }
 
       .cap-grid {
@@ -458,10 +459,10 @@ import { ProjectMockupComponent } from '../../shared/components/project-mockup/p
         flex-direction: column;
         gap: 1.5rem;
         padding: 2rem;
-        border-radius: 20px;
-        background: #fef3c7;
-        border: 2.5px solid #0f172a;
-        box-shadow: 6px 6px 0px #0f172a;
+        border-radius: var(--radius-xl);
+        background: linear-gradient(155deg, #ffffff 0%, #eff6ff 100%);
+        border: 1px solid rgba(37, 99, 235, 0.2);
+        box-shadow: var(--shadow-md);
       }
 
       @media (min-width: 768px) {
@@ -485,17 +486,18 @@ import { ProjectMockupComponent } from '../../shared/components/project-mockup/p
       }
 
       .adj-card {
-        padding: 1.25rem;
-        border-radius: 14px;
+        padding: 1.35rem;
+        border-radius: var(--radius-md);
         background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 4px 4px 0px #0f172a;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
         text-decoration: none;
-        transition: transform 140ms ease, background 140ms ease;
+        transition: transform 180ms var(--ease-out-expo), border-color 180ms ease, box-shadow 180ms ease;
 
         &:hover {
-          background: #eff6ff;
-          transform: translate(-2px, -2px);
+          border-color: rgba(37, 99, 235, 0.3);
+          box-shadow: var(--shadow-md);
+          transform: translateY(-2px);
         }
       }
 

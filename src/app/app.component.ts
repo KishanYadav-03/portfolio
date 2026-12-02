@@ -66,11 +66,12 @@ import { CustomCursorComponent } from './shared/components/custom-cursor/custom-
         display: flex;
         align-items: flex-start;
         gap: 0.75rem;
-        padding: 0.85rem 1rem;
+        padding: 0.9rem 1.05rem;
         border-radius: 14px;
-        background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 5px 5px 0px #0f172a;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        box-shadow: var(--shadow-lg);
         animation: toastPop 260ms var(--ease-spring) forwards;
       }
 
@@ -88,9 +89,9 @@ import { CustomCursorComponent } from './shared/components/custom-cursor/custom-
       .toast-icon {
         width: 34px;
         height: 34px;
-        border-radius: 9px;
+        border-radius: 10px;
         background: #fef3c7;
-        border: 1.5px solid #0f172a;
+        border: 1px solid rgba(217, 119, 6, 0.25);
         display: grid;
         place-items: center;
         flex-shrink: 0;

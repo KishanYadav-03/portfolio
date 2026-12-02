@@ -4,25 +4,24 @@ import { LucideAngularModule, MapPin, Globe, Layers, Cpu } from 'lucide-angular'
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
 import { GameStateService } from '../../core/services/game-state.service';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
-import { KyMonogramComponent } from '../../shared/components/ky-monogram/ky-monogram.component';
 
 @Component({
   selector: 'app-about-section',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, RevealOnScrollDirective, KyMonogramComponent],
+  imports: [CommonModule, LucideAngularModule, RevealOnScrollDirective],
   template: `
     <section id="about" class="section-block about-section" aria-labelledby="about-heading">
       <div class="site-container about-grid">
-        <!-- Character Lore & Stats -->
+        <!-- Editorial Biography & Principal Profile -->
         <div class="about-copy" appReveal>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="quest-badge">CHARACTER SHEET</span>
+          <div class="flex flex-wrap items-center gap-3">
             <span class="section-kicker">{{ profile.aboutLabel }}</span>
+            <span class="quest-badge">INTERACTIVE DISCIPLINE MAP</span>
           </div>
 
           <h2 id="about-heading" class="heading-section mt-4">
             <span class="block">{{ profile.aboutHeading[0] }}</span>
-            <span class="block text-gradient">{{ profile.aboutHeading[1] }}</span>
+            <span class="block text-accent-muted">{{ profile.aboutHeading[1] }}</span>
           </h2>
 
           <div class="about-paragraphs mt-6">
@@ -31,8 +30,8 @@ import { KyMonogramComponent } from '../../shared/components/ky-monogram/ky-mono
             }
           </div>
 
-          <!-- RPG Character Card -->
-          <div class="engineer-badge mt-7">
+          <!-- Principal Identity Strip -->
+          <div class="engineer-strip mt-8">
             <div class="engineer-avatar">
               @if (profile.photoUrl) {
                 <img
@@ -42,40 +41,47 @@ import { KyMonogramComponent } from '../../shared/components/ky-monogram/ky-mono
                   loading="lazy"
                 />
               } @else {
-                <div class="avatar-monogram" aria-hidden="true">
-                  <app-ky-monogram [size]="36" />
+                <div class="avatar-emblem" aria-hidden="true">
+                  <lucide-icon [img]="cpuIcon" class="w-5 h-5 text-blue-600" />
+                  <span class="avatar-live-dot"></span>
                 </div>
               }
             </div>
             <div class="min-w-0 flex-1">
-              <div class="font-display font-bold text-slate-900 text-base">
-                {{ profile.name }}
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-display font-semibold text-slate-950 text-base tracking-tight">
+                  {{ profile.name }}
+                </div>
+                <span class="studio-pill">Principal AI &amp; Systems Architect</span>
               </div>
               <div class="text-sm text-slate-600 mt-0.5">{{ profile.title }}</div>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs font-mono-tech text-blue-700 font-semibold">
+              <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-2.5 text-xs font-mono-tech text-slate-500">
                 <span class="inline-flex items-center gap-1.5">
-                  <lucide-icon [img]="pinIcon" class="w-3.5 h-3.5" aria-hidden="true" />
-                  Server: {{ profile.location }}
+                  <lucide-icon [img]="pinIcon" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
+                  {{ profile.location }}
                 </span>
                 <span class="inline-flex items-center gap-1.5">
-                  <lucide-icon [img]="globeIcon" class="w-3.5 h-3.5" aria-hidden="true" />
-                  Mode: Remote Co-op
+                  <lucide-icon [img]="globeIcon" class="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                  Remote Global Delivery
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Interactive Skill Tree Orbit -->
+        <!-- Frameless Interactive Discipline Orbit -->
         <div class="about-orbital-panel" appReveal [revealDelay]="120">
           <div class="orbital-header">
-            <span class="font-mono-tech text-xs font-bold uppercase tracking-[0.12em] text-slate-900">
-              SKILL TREE REACTOR
+            <span class="font-mono-tech text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">
+              Engineering Core • Select A Discipline
             </span>
-            <span class="quest-badge">CLICK A NODE (+10 XP)</span>
+            <span class="font-mono-tech text-[11px] text-blue-600 font-medium">
+              +10 XP / Node
+            </span>
           </div>
 
           <div class="orbital-stage" role="group" aria-label="Connected engineering disciplines">
+            <div class="orbit-aura" aria-hidden="true"></div>
             <div class="orbit-ring orbit-ring-outer" aria-hidden="true"></div>
             <div class="orbit-ring orbit-ring-inner" aria-hidden="true"></div>
 
@@ -86,18 +92,18 @@ import { KyMonogramComponent } from '../../shared/components/ky-monogram/ky-mono
                   y1="200"
                   [attr.x2]="node.svgX"
                   [attr.y2]="node.svgY"
-                  [attr.stroke]="selectedId() === node.id ? '#3B66F5' : '#0F172A'"
-                  [attr.stroke-opacity]="selectedId() === node.id ? 0.9 : 0.22"
-                  [attr.stroke-width]="selectedId() === node.id ? 2.5 : 1.5"
-                  stroke-dasharray="5 4"
+                  [attr.stroke]="selectedId() === node.id ? '#2563EB' : '#0F172A'"
+                  [attr.stroke-opacity]="selectedId() === node.id ? 0.55 : 0.1"
+                  [attr.stroke-width]="selectedId() === node.id ? 2 : 1"
+                  [attr.stroke-dasharray]="selectedId() === node.id ? 'none' : '4 4'"
                 />
               }
             </svg>
 
             <div class="orbit-center">
-              <lucide-icon [img]="cpuIcon" class="w-6 h-6 text-blue-600" aria-hidden="true" />
-              <span class="font-mono-tech text-[10px] font-bold tracking-[0.12em] uppercase text-slate-900 mt-1">
-                KY CORE
+              <lucide-icon [img]="cpuIcon" class="w-5 h-5 text-blue-600" aria-hidden="true" />
+              <span class="font-mono-tech text-[10px] font-semibold tracking-[0.14em] uppercase text-slate-800 mt-1.5">
+                AI CORE
               </span>
             </div>
 
@@ -120,15 +126,15 @@ import { KyMonogramComponent } from '../../shared/components/ky-monogram/ky-mono
 
           <div class="orbital-readout" aria-live="polite">
             <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-2 font-display font-bold text-slate-900">
+              <span class="inline-flex items-center gap-2 font-display font-semibold text-slate-950 text-sm">
                 <lucide-icon [img]="layersIcon" class="w-4 h-4 text-blue-600" aria-hidden="true" />
                 {{ activeNode().label }}
               </span>
-              <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                EQUIPPED
+              <span class="font-mono-tech text-[10px] font-medium uppercase tracking-[0.14em] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80">
+                Production Active
               </span>
             </div>
-            <p class="text-sm text-slate-700 mt-2 mb-0 leading-relaxed">
+            <p class="text-sm text-slate-600 mt-2 mb-0 leading-relaxed">
               {{ activeNode().summary }}
             </p>
           </div>
@@ -138,60 +144,97 @@ import { KyMonogramComponent } from '../../shared/components/ky-monogram/ky-mono
   `,
   styles: [
     `
+      .about-section {
+        background: var(--color-bg);
+      }
+
       .about-grid {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 3rem;
+        gap: 3.25rem;
         align-items: center;
       }
 
       @media (min-width: 1024px) {
         .about-grid {
           grid-template-columns: 1.05fr 0.95fr;
-          gap: 3.75rem;
+          gap: 4.5rem;
         }
       }
 
       .about-paragraphs {
         display: flex;
         flex-direction: column;
-        gap: 0.9rem;
+        gap: 1rem;
 
         p {
           margin: 0;
         }
       }
 
-      .engineer-badge {
+      .engineer-strip {
         display: flex;
         align-items: center;
         gap: 1rem;
-        padding: 1rem 1.15rem;
-        border-radius: 14px;
-        background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 5px 5px 0px #0f172a;
+        padding: 1.1rem 1.25rem;
+        border-radius: var(--radius-md);
+        background: var(--color-card);
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
       }
 
       .engineer-avatar {
-        width: 58px;
-        height: 58px;
-        border-radius: 10px;
+        position: relative;
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
         overflow: hidden;
-        border: 2px solid #0f172a;
-        background: #fef3c7;
+        border: 1px solid rgba(37, 99, 235, 0.18);
+        background: linear-gradient(135deg, #eff6ff, #f5f3ff);
         display: grid;
         place-items: center;
         flex-shrink: 0;
       }
 
+      .avatar-emblem {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      .avatar-live-dot {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 7px;
+        height: 7px;
+        border-radius: 9999px;
+        background: #10b981;
+        box-shadow: 0 0 0 2px #ffffff;
+      }
+
+      .studio-pill {
+        font-family: var(--font-mono);
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #2563eb;
+        background: rgba(37, 99, 235, 0.07);
+        padding: 0.2rem 0.55rem;
+        border-radius: 9999px;
+      }
+
       .about-orbital-panel {
         position: relative;
-        padding: 1.5rem;
-        border-radius: 20px;
-        background: #ffffff;
-        border: 2.5px solid #0f172a;
-        box-shadow: 7px 7px 0px #0f172a;
+        padding: 1.65rem;
+        border-radius: var(--radius-lg);
+        background: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-md);
       }
 
       .orbital-header {
@@ -206,27 +249,35 @@ import { KyMonogramComponent } from '../../shared/components/ky-monogram/ky-mono
       .orbital-stage {
         position: relative;
         width: 100%;
-        max-width: 410px;
+        max-width: 400px;
         aspect-ratio: 1;
         margin-inline: auto;
+      }
+
+      .orbit-aura {
+        position: absolute;
+        inset: 18%;
+        border-radius: 9999px;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.09) 0%, rgba(109, 40, 217, 0.04) 55%, transparent 72%);
+        pointer-events: none;
       }
 
       .orbit-ring {
         position: absolute;
         border-radius: 9999px;
-        border: 1.5px dashed rgba(15, 23, 42, 0.2);
+        border: 1px dashed rgba(15, 23, 42, 0.14);
         pointer-events: none;
       }
 
       .orbit-ring-outer {
         inset: 11%;
-        animation: orbitSpin 50s linear infinite;
+        animation: orbitSpin 56s linear infinite;
       }
 
       .orbit-ring-inner {
         inset: 28%;
         border-style: solid;
-        border-color: rgba(59, 102, 245, 0.3);
+        border-color: rgba(37, 99, 235, 0.18);
       }
 
       .orbit-lines {
@@ -242,12 +293,12 @@ import { KyMonogramComponent } from '../../shared/components/ky-monogram/ky-mono
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 98px;
-        height: 98px;
+        width: 88px;
+        height: 88px;
         border-radius: 9999px;
-        background: #fef3c7;
-        border: 2.5px solid #0f172a;
-        box-shadow: 4px 4px 0px #0f172a;
+        background: #ffffff;
+        border: 1px solid rgba(37, 99, 235, 0.25);
+        box-shadow: 0 10px 28px -8px rgba(37, 99, 235, 0.22);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -262,35 +313,41 @@ import { KyMonogramComponent } from '../../shared/components/ky-monogram/ky-mono
         display: inline-flex;
         align-items: center;
         gap: 0.42rem;
-        padding: 0.44rem 0.78rem;
+        padding: 0.44rem 0.82rem;
         border-radius: 9999px;
-        background: #ffffff;
-        border: 2px solid #0f172a;
-        box-shadow: 3px 3px 0px #0f172a;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(15, 23, 42, 0.11);
+        box-shadow: var(--shadow-sm);
         font-family: var(--font-mono);
-        font-size: 0.74rem;
-        font-weight: 600;
-        color: #0f172a;
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: #1e293b;
         cursor: pointer;
         white-space: nowrap;
-        transition: transform 150ms ease, background 150ms ease, box-shadow 150ms ease;
+        transition:
+          transform 180ms var(--ease-out-expo),
+          background 180ms ease,
+          border-color 180ms ease,
+          box-shadow 180ms ease,
+          color 180ms ease;
 
         &:hover,
         &.orbit-node--active {
           color: #ffffff;
-          background: #3b66f5;
-          box-shadow: 4px 4px 0px #0f172a;
-          transform: translate(-50%, -50%) scale(1.06);
+          background: #0f172a;
+          border-color: #0f172a;
+          box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.35);
+          transform: translate(-50%, -50%) scale(1.05);
 
           .orbit-node-dot {
-            background: #fef08a;
+            background: #60a5fa;
           }
         }
       }
 
       .orbit-node-dot {
-        width: 7px;
-        height: 7px;
+        width: 6px;
+        height: 6px;
         border-radius: 9999px;
         background: var(--color-accent-primary);
 
@@ -300,10 +357,10 @@ import { KyMonogramComponent } from '../../shared/components/ky-monogram/ky-mono
 
       .orbital-readout {
         margin-top: 1rem;
-        padding: 1rem 1.1rem;
+        padding: 1rem 1.15rem;
         border-radius: 12px;
-        background: #eff2f8;
-        border: 2px solid #0f172a;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
       }
     `,
   ],

@@ -1,33 +1,33 @@
-// Centralized Design System Tokens — KY: ENGINEERING QUEST (Light Tactile Game Theme)
+// Centralized Design System Tokens — Refined Light Editorial & Interactive Studio
 
 :root {
-  // Colors — Crisp Paper Studio + Ink Borders + Arcade Accents
-  --color-bg-primary: #faf9f5;
-  --color-bg-secondary: #eff2f8;
+  // Colors — Architectural Warm Paper + Crisp Ink + Cobalt/Violet/Cyan Accents
+  --color-bg-primary: #faf9f6;
+  --color-bg-secondary: #f3f5fa;
   --color-surface-elevated: #ffffff;
-  --color-surface-glass: rgba(255, 255, 255, 0.92);
-  --color-surface-subtle: #f3f5fa;
+  --color-surface-glass: rgba(250, 249, 246, 0.86);
+  --color-surface-subtle: #f4f6fb;
 
   --color-ink: #0f172a;
-  --color-accent-primary: #3b66f5;
-  --color-accent-secondary: #7c3aed;
+  --color-accent-primary: #2563eb;
+  --color-accent-secondary: #6d28d9;
   --color-accent-cyan: #0891b2;
-  --color-accent-gold: #f59e0b;
-  --color-accent-emerald: #10b981;
+  --color-accent-gold: #d97706;
+  --color-accent-emerald: #059669;
   --color-accent-amber: #d97706;
-  --color-accent-rose: #f43f5e;
+  --color-accent-rose: #e11d48;
 
   --color-text-primary: #0f172a;
-  --color-text-secondary: #334155;
+  --color-text-secondary: #475569;
   --color-text-muted: #64748b;
 
-  --color-border-subtle: rgba(15, 23, 42, 0.14);
-  --color-border-medium: #0f172a;
-  --color-border-accent: #3b66f5;
+  --color-border-subtle: rgba(15, 23, 42, 0.09);
+  --color-border-medium: rgba(15, 23, 42, 0.16);
+  --color-border-accent: rgba(37, 99, 235, 0.35);
 
-  // Gradients
-  --gradient-accent: linear-gradient(135deg, #3b66f5 0%, #7c3aed 55%, #0891b2 100%);
-  --gradient-accent-soft: linear-gradient(135deg, rgba(59, 102, 245, 0.1) 0%, rgba(124, 58, 237, 0.08) 100%);
+  // Gradients (used selectively — never on every heading)
+  --gradient-accent: linear-gradient(135deg, #2563eb 0%, #6d28d9 60%, #0891b2 100%);
+  --gradient-accent-soft: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(109, 40, 217, 0.06) 100%);
   --gradient-surface: #ffffff;
 
   // Typography
@@ -37,13 +37,13 @@
 
   --text-xs: clamp(0.72rem, 0.7rem + 0.12vw, 0.78rem);
   --text-sm: clamp(0.84rem, 0.8rem + 0.18vw, 0.92rem);
-  --text-base: clamp(0.95rem, 0.92rem + 0.22vw, 1.05rem);
-  --text-lg: clamp(1.08rem, 1.02rem + 0.35vw, 1.25rem);
-  --text-xl: clamp(1.25rem, 1.15rem + 0.55vw, 1.55rem);
-  --text-2xl: clamp(1.6rem, 1.35rem + 1.2vw, 2.25rem);
-  --text-3xl: clamp(2.05rem, 1.6rem + 2vw, 3.2rem);
-  --text-4xl: clamp(2.4rem, 1.8rem + 3vw, 4.5rem);
-  --text-hero: clamp(2.35rem, 1.6rem + 3.4vw, 4.7rem);
+  --text-base: clamp(0.96rem, 0.93rem + 0.2vw, 1.05rem);
+  --text-lg: clamp(1.08rem, 1.02rem + 0.35vw, 1.24rem);
+  --text-xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.52rem);
+  --text-2xl: clamp(1.55rem, 1.32rem + 1.1vw, 2.2rem);
+  --text-3xl: clamp(2.05rem, 1.62rem + 2vw, 3.15rem);
+  --text-4xl: clamp(2.4rem, 1.8rem + 3vw, 4.4rem);
+  --text-hero: clamp(2.45rem, 1.65rem + 3.5vw, 4.85rem);
 
   // Spacing
   --space-1: 0.25rem;
@@ -58,29 +58,29 @@
   --space-16: 4rem;
   --space-20: 5rem;
   --space-24: 6rem;
-  --space-section: clamp(4rem, 3rem + 4.5vw, 7.5rem);
-  --container-max: 1320px;
-  --container-px: clamp(1.1rem, 3vw, 2.5rem);
+  --space-section: clamp(4.5rem, 3.5rem + 4.5vw, 7.5rem);
+  --container-max: 1280px;
+  --container-px: clamp(1.15rem, 3vw, 2.5rem);
 
-  // Border Radius — Crisp Tactile Cartridge Corners
+  // Border Radius
   --radius-xs: 6px;
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 18px;
-  --radius-xl: 22px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
-  // Hard Tactile Game Shadows
-  --shadow-sm: 3px 3px 0px #0f172a;
-  --shadow-md: 5px 5px 0px #0f172a;
-  --shadow-lg: 7px 7px 0px #0f172a;
-  --shadow-glow-primary: 6px 6px 0px #3b66f5;
-  --shadow-glow-violet: 6px 6px 0px #7c3aed;
+  // Refined Studio Elevation (replaces heavy cartoon drop-shadows)
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06), 0 12px 32px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 36px rgba(15, 23, 42, 0.08), 0 24px 60px rgba(15, 23, 42, 0.06);
+  --shadow-glow-primary: 0 12px 30px rgba(37, 99, 235, 0.14);
+  --shadow-glow-violet: 0 12px 30px rgba(109, 40, 217, 0.14);
 
   // Animation Durations & Easing
-  --duration-fast: 140ms;
-  --duration-base: 240ms;
-  --duration-slow: 480ms;
+  --duration-fast: 150ms;
+  --duration-base: 260ms;
+  --duration-slow: 500ms;
   --duration-cinematic: 800ms;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

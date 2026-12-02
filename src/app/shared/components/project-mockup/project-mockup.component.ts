@@ -7,16 +7,16 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="mockup-frame">
+    <div class="mockup-stage">
       @if (thumbnailUrl) {
         <img
           [src]="thumbnailUrl"
           [alt]="projectTitle + ' interface preview'"
-          class="w-full h-full object-cover rounded-[14px]"
+          class="w-full h-full object-cover rounded-[16px]"
           loading="lazy"
         />
       } @else {
-        <div class="mockup-chrome">
+        <div class="studio-window">
           <div class="chrome-bar">
             <div class="chrome-dots" aria-hidden="true">
               <span></span><span></span><span></span>
@@ -36,9 +36,12 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                   </div>
                   <div class="platform-main">
                     <div class="wave-panel">
-                      <div class="flex items-center justify-between text-[11px] font-mono-tech text-cyan-700 font-medium">
+                      <div class="flex items-center justify-between text-[10px] font-mono-tech text-blue-700 font-medium">
                         <span>LIVE VOICE STREAM • ASTERISK + DEEPGRAM</span>
-                        <span>CONNECTED</span>
+                        <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          ACTIVE
+                        </span>
                       </div>
                       <div class="mini-waves" aria-hidden="true">
                         @for (i of [1,2,3,4,5,6,7,8,9,10,11,12]; track i) {
@@ -57,7 +60,9 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
               @case ('healthcare-voice') {
                 <div class="ui-healthcare">
                   <div class="hc-cal">
-                    <div class="text-[11px] font-mono-tech text-cyan-700 uppercase font-medium">Schedule Slots • Fictional Clinic</div>
+                    <div class="text-[10px] font-mono-tech text-cyan-800 uppercase font-medium tracking-wider">
+                      Schedule Slots • Sample Clinic Flow
+                    </div>
                     <div class="slot-grid">
                       <span class="slot">09:30 AM</span>
                       <span class="slot slot-active">10:30 AM</span>
@@ -65,12 +70,12 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                       <span class="slot">02:00 PM</span>
                     </div>
                     <div class="hc-confirm">
-                      Booking Confirmed • Cardiology • Patient Intake Captured
+                      Booking Confirmed • Cardiology • Intake Recorded
                     </div>
                   </div>
                   <div class="hc-dialog">
                     <div class="msg msg-in">Patient: Need a Cardiology follow-up tomorrow morning.</div>
-                    <div class="msg msg-out">Voice Assistant: Confirmed 10:30 AM. Press or say "staff" anytime to transfer.</div>
+                    <div class="msg msg-out">Assistant: Confirmed 10:30 AM. Say "staff" anytime to transfer.</div>
                   </div>
                 </div>
               }
@@ -78,7 +83,7 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
               @case ('rag-pipeline') {
                 <div class="ui-rag">
                   <div class="rag-flow">
-                    @for (stage of ['Document', 'Chunking', 'Embeddings', 'Vector Search', 'LLM', 'Response']; track stage; let last = $last) {
+                    @for (stage of ['Document', 'Chunking', 'Embeddings', 'Vector Index', 'LLM', 'Citation']; track stage; let last = $last) {
                       <span class="rag-stage">{{ stage }}</span>
                       @if (!last) {
                         <span class="rag-sep">→</span>
@@ -86,9 +91,11 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                     }
                   </div>
                   <div class="rag-preview-box">
-                    <div class="text-[11px] font-mono-tech text-violet-700 font-medium">FAISS + LangGraph Retrieval</div>
-                    <div class="text-xs text-slate-600 mt-1.5">
-                      Top retrieved passages matched to user query with grounded response synthesis across OpenAI, Groq, or Ollama.
+                    <div class="text-[10px] font-mono-tech text-violet-700 font-medium uppercase tracking-wider">
+                      FAISS + LangGraph Retrieval
+                    </div>
+                    <div class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                      Top semantic chunks grounded with source references across OpenAI, Groq, or local Ollama runtimes.
                     </div>
                   </div>
                 </div>
@@ -97,8 +104,10 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
               @case ('call-analytics') {
                 <div class="ui-analytics">
                   <div class="timeline-card">
-                    <div class="text-[11px] font-mono-tech text-cyan-700 font-medium">DIARIZED TIMELINE (HI / EN)</div>
-                    <div class="diar-row mt-2">
+                    <div class="text-[10px] font-mono-tech text-cyan-800 font-medium uppercase tracking-wider">
+                      Diarized Audio Timeline (EN / HI)
+                    </div>
+                    <div class="diar-row mt-2.5">
                       <span class="spk">Agent</span>
                       <span class="bar bar-blue"></span>
                     </div>
@@ -109,16 +118,16 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                   </div>
                   <div class="score-grid">
                     <div class="score-box">
-                      <span class="label">Greeting &amp; Tone</span>
-                      <span class="val">Checked</span>
+                      <span class="label">Tone &amp; Opening</span>
+                      <span class="val">Evaluated</span>
                     </div>
                     <div class="score-box">
-                      <span class="label">Issue Clarity</span>
+                      <span class="label">Resolution</span>
                       <span class="val">Verified</span>
                     </div>
                     <div class="score-box">
-                      <span class="label">Report</span>
-                      <span class="val">PDF Ready</span>
+                      <span class="label">Deliverable</span>
+                      <span class="val">PDF Report</span>
                     </div>
                   </div>
                 </div>
@@ -128,8 +137,8 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                 <div class="ui-erp">
                   <div class="erp-toolbar">
                     <span class="erp-pill">RBAC Active</span>
-                    <span class="erp-pill">Filters &amp; Pagination</span>
-                    <span class="erp-pill">PDF Export</span>
+                    <span class="erp-pill">Server Pagination</span>
+                    <span class="erp-pill">PDF / CSV Export</span>
                   </div>
                   <div class="erp-table">
                     <div class="erp-row erp-head">
@@ -142,7 +151,7 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                       <span>User Access Matrix</span><span>Supervisor</span><span class="text-blue-700 font-medium">Enforced</span>
                     </div>
                     <div class="erp-row">
-                      <span>Scheduled Reports</span><span>Finance</span><span class="text-cyan-700 font-medium">Exportable</span>
+                      <span>Audit Reports</span><span>Finance</span><span class="text-cyan-700 font-medium">Exportable</span>
                     </div>
                   </div>
                 </div>
@@ -155,20 +164,20 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
   `,
   styles: [
     `
-      .mockup-frame {
+      .mockup-stage {
         position: relative;
         width: 100%;
-        border-radius: 18px;
-        background: #ffffff;
-        border: 2.5px solid #0f172a;
-        padding: 0.65rem;
-        box-shadow: 6px 6px 0px #0f172a;
+        padding: 0.75rem;
+        border-radius: 20px;
+        background: radial-gradient(120% 100% at 15% 0%, rgba(37, 99, 235, 0.06) 0%, rgba(241, 245, 249, 0.85) 100%);
+        border: 1px solid rgba(15, 23, 42, 0.07);
       }
 
-      .mockup-chrome {
-        border-radius: 12px;
+      .studio-window {
+        border-radius: 14px;
         background: #ffffff;
-        border: 2px solid #0f172a;
+        border: 1px solid rgba(15, 23, 42, 0.09);
+        box-shadow: 0 22px 44px -16px rgba(15, 23, 42, 0.14);
         overflow: hidden;
       }
 
@@ -177,68 +186,69 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
-        padding: 0.65rem 0.9rem;
-        background: #eff2f8;
-        border-bottom: 2px solid #0f172a;
+        padding: 0.6rem 0.95rem;
+        background: #f8fafc;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.07);
       }
 
       .chrome-dots {
         display: flex;
         gap: 5px;
         span {
-          width: 9px;
-          height: 9px;
+          width: 8px;
+          height: 8px;
           border-radius: 9999px;
-          background: #0f172a;
+          background: rgba(15, 23, 42, 0.16);
         }
       }
 
       .chrome-badge {
         font-family: var(--font-mono);
-        font-size: 0.66rem;
-        font-weight: 700;
+        font-size: 0.64rem;
+        font-weight: 500;
         letter-spacing: 0.04em;
-        color: #0f172a;
-        padding: 0.16rem 0.55rem;
-        border-radius: 6px;
-        background: #fef3c7;
-        border: 1.5px solid #0f172a;
+        color: #475569;
+        padding: 0.15rem 0.5rem;
+        border-radius: 9999px;
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.09);
       }
 
       .chrome-body {
-        padding: 1rem;
+        padding: 1.05rem;
       }
 
       .ui-platform {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 0.75rem;
+        gap: 0.85rem;
       }
 
       @media (min-width: 640px) {
         .ui-platform {
-          grid-template-columns: 155px 1fr;
+          grid-template-columns: 148px 1fr;
         }
       }
 
       .platform-sidebar {
         display: flex;
         flex-direction: column;
-        gap: 0.4rem;
+        gap: 0.35rem;
       }
 
       .side-pill {
-        padding: 0.45rem 0.6rem;
+        padding: 0.44rem 0.65rem;
         border-radius: 8px;
         font-family: var(--font-mono);
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         color: var(--color-text-secondary);
         background: #f8fafc;
 
         &.active {
-          color: #1e40af;
-          background: rgba(59, 102, 245, 0.1);
-          border: 1px solid rgba(59, 102, 245, 0.3);
+          color: #1d4ed8;
+          font-weight: 500;
+          background: rgba(37, 99, 235, 0.08);
+          border: 1px solid rgba(37, 99, 235, 0.2);
         }
       }
 
@@ -256,24 +266,27 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
       .hc-cal,
       .rag-preview-box,
       .timeline-card {
-        padding: 0.8rem;
+        padding: 0.85rem;
         border-radius: 10px;
         background: #f8fafc;
-        border: 1px solid rgba(15, 23, 42, 0.07);
+        border: 1px solid rgba(15, 23, 42, 0.06);
       }
 
       .mini-waves {
-        margin-top: 0.6rem;
+        margin-top: 0.65rem;
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 6px;
-        height: 30px;
+        height: 28px;
+        padding-inline: 0.25rem;
 
         span {
-          flex: 1;
-          height: 24px;
+          flex: 0 0 4px;
+          width: 4px;
+          height: 22px;
           border-radius: 9999px;
-          background: linear-gradient(to top, #3b66f5, #0891b2);
+          background: linear-gradient(to top, #2563eb, #0891b2);
           animation: waveBar 1.2s ease-in-out var(--delay, 0ms) infinite;
         }
       }
@@ -286,9 +299,9 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
       }
 
       .msg {
-        padding: 0.52rem 0.75rem;
+        padding: 0.55rem 0.78rem;
         border-radius: 9px;
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         line-height: 1.45;
       }
 
@@ -298,8 +311,8 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
       }
 
       .msg-out {
-        background: rgba(59, 102, 245, 0.09);
-        border: 1px solid rgba(59, 102, 245, 0.24);
+        background: #eff6ff;
+        border: 1px solid rgba(37, 99, 235, 0.16);
         color: #1e3a8a;
       }
 
@@ -315,27 +328,27 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
         border-radius: 7px;
         text-align: center;
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: 0.68rem;
         background: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(15, 23, 42, 0.07);
         color: var(--color-text-secondary);
       }
 
       .slot-active {
-        background: rgba(8, 145, 178, 0.12);
-        border: 1px solid rgba(8, 145, 178, 0.45);
+        background: rgba(8, 145, 178, 0.1);
+        border: 1px solid rgba(8, 145, 178, 0.35);
         color: #0e7490;
         font-weight: 600;
       }
 
       .hc-confirm {
         margin-top: 0.65rem;
-        padding: 0.45rem 0.65rem;
+        padding: 0.42rem 0.65rem;
         border-radius: 7px;
-        background: rgba(5, 150, 105, 0.1);
-        border: 1px solid rgba(5, 150, 105, 0.3);
+        background: rgba(5, 150, 105, 0.08);
+        border: 1px solid rgba(5, 150, 105, 0.22);
         font-family: var(--font-mono);
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         color: #065f46;
       }
 
@@ -347,18 +360,19 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
       }
 
       .rag-stage {
-        padding: 0.34rem 0.55rem;
+        padding: 0.32rem 0.56rem;
         border-radius: 7px;
-        background: rgba(124, 58, 237, 0.09);
-        border: 1px solid rgba(124, 58, 237, 0.26);
+        background: rgba(109, 40, 217, 0.07);
+        border: 1px solid rgba(109, 40, 217, 0.18);
         font-family: var(--font-mono);
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         color: #5b21b6;
       }
 
       .rag-sep {
-        color: var(--color-accent-cyan);
+        color: #94a3b8;
         font-family: var(--font-mono);
+        font-size: 0.72rem;
       }
 
       .diar-row {
@@ -371,24 +385,24 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
       .spk {
         width: 48px;
         font-family: var(--font-mono);
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         color: var(--color-text-secondary);
       }
 
       .bar {
-        height: 10px;
+        height: 8px;
         border-radius: 9999px;
       }
 
       .bar-blue {
         width: 68%;
-        background: linear-gradient(90deg, #3b66f5, #7c3aed);
+        background: linear-gradient(90deg, #2563eb, #6d28d9);
       }
 
       .bar-cyan {
         width: 52%;
         margin-left: 16%;
-        background: linear-gradient(90deg, #0891b2, #3b66f5);
+        background: linear-gradient(90deg, #0891b2, #2563eb);
       }
 
       .score-grid {
@@ -401,18 +415,18 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
         padding: 0.55rem;
         border-radius: 8px;
         background: #f8fafc;
-        border: 1px solid rgba(15, 23, 42, 0.07);
+        border: 1px solid rgba(15, 23, 42, 0.06);
         display: flex;
         flex-direction: column;
         gap: 0.2rem;
 
         .label {
-          font-size: 0.65rem;
+          font-size: 0.64rem;
           color: var(--color-text-muted);
         }
         .val {
           font-family: var(--font-mono);
-          font-size: 0.72rem;
+          font-size: 0.7rem;
           color: var(--color-text-primary);
           font-weight: 600;
         }
@@ -421,22 +435,22 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
       .erp-toolbar {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.45rem;
+        gap: 0.4rem;
       }
 
       .erp-pill {
-        padding: 0.28rem 0.6rem;
+        padding: 0.24rem 0.6rem;
         border-radius: 9999px;
-        background: rgba(59, 102, 245, 0.1);
-        border: 1px solid rgba(59, 102, 245, 0.26);
+        background: #eff6ff;
+        border: 1px solid rgba(37, 99, 235, 0.2);
         font-family: var(--font-mono);
-        font-size: 0.66rem;
-        color: #1e40af;
+        font-size: 0.64rem;
+        color: #1d4ed8;
       }
 
       .erp-table {
         border-radius: 9px;
-        border: 1px solid rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(15, 23, 42, 0.07);
         overflow: hidden;
       }
 
@@ -444,17 +458,17 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
         display: grid;
         grid-template-columns: 1.4fr 1fr 0.8fr;
         gap: 0.5rem;
-        padding: 0.5rem 0.7rem;
-        font-size: 0.74rem;
+        padding: 0.5rem 0.72rem;
+        font-size: 0.73rem;
         color: var(--color-text-secondary);
-        border-top: 1px solid rgba(15, 23, 42, 0.06);
+        border-top: 1px solid rgba(15, 23, 42, 0.05);
       }
 
       .erp-head {
         border-top: none;
         background: #f8fafc;
         font-family: var(--font-mono);
-        font-size: 0.66rem;
+        font-size: 0.64rem;
         text-transform: uppercase;
         color: var(--color-text-muted);
       }
