@@ -1,0 +1,592 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { LucideAngularModule, ArrowRight, ArrowDown, Sparkles, Crosshair, RotateCcw } from 'lucide-angular';
+import { PortfolioDataService } from '../../core/services/portfolio-data.service';
+import { MotionService } from '../../core/services/motion.service';
+import { GameStateService } from '../../core/services/game-state.service';
+import { NeuralCoreCanvasComponent } from '../../shared/components/neural-core-canvas/neural-core-canvas.component';
+import { MagneticDirective } from '../../shared/directives/magnetic.directive';
+import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
+
+interface SignalOrb {
+  id: number;
+  xPct: number;
+  yPct: number;
+  label: string;
+  color: string;
+}
+
+@Component({
+  selector: 'app-hero-section',
+  standalone: true,
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    NeuralCoreCanvasComponent,
+    MagneticDirective,
+    RevealOnScrollDirective,
+  ],
+  template: `
+    <section id="home" class="hero-section" aria-label="Introduction">
+      <div class="hero-ambient" aria-hidden="true">
+        <div class="ambient-grid"></div>
+      </div>
+
+      <div class="site-container hero-grid">
+        <div class="hero-content">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="quest-badge">STAGE 00 • PLAYER SPAWN</span>
+            <span class="hero-kicker">
+              <lucide-icon [img]="sparklesIcon" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
+              <span>{{ profile.heroLabel }}</span>
+            </span>
+          </div>
+
+          <h1 class="heading-hero hero-title">
+            <span class="hero-line" style="--line-delay: 40ms">{{ profile.heroHeadlines[0] }}</span>
+            <span class="hero-line text-gradient" style="--line-delay: 140ms">
+              {{ profile.heroHeadlines[1] }}
+            </span>
+            <span class="hero-line" style="--line-delay: 240ms">{{ profile.heroHeadlines[2] }}</span>
+          </h1>
+
+          <p class="text-lead hero-copy">
+            {{ profile.heroSupportingText }}
+          </p>
+
+          <div class="hero-ctas">
+            <a
+              href="#work"
+              (click)="scrollTo($event, 'work')"
+              appMagnetic
+              class="btn-primary"
+            >
+              <span>Explore My Work</span>
+              <lucide-icon [img]="arrowRightIcon" class="w-4 h-4" aria-hidden="true" />
+            </a>
+
+            <a
+              href="#contact"
+              (click)="scrollTo($event, 'contact')"
+              appMagnetic
+              class="btn-secondary"
+            >
+              <span>Discuss Your Project</span>
+            </a>
+          </div>
+
+          <div class="hero-meta-bar">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Based in {{ profile.location }} • {{ profile.workingModel }}</span>
+          </div>
+        </div>
+
+        <!-- Playable Mini-Game Arena + 3D Neural Core -->
+        <div class="hero-visual">
+          <div class="arena-frame">
+            <div class="arena-hud">
+              <div class="flex items-center gap-2">
+                <lucide-icon [img]="crosshairIcon" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true" />
+                <span class="font-mono-tech text-[11px] font-bold uppercase text-slate-900">
+                  Mini-Game: Catch AI Orbs
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="score-chip">SCORE: {{ game.heroScore() }}</span>
+                <button
+                  type="button"
+                  class="reset-orb-btn"
+                  (click)="spawnNewOrb()"
+                  title="Respawn target orb"
+                  aria-label="Respawn AI signal orb"
+                >
+                  <lucide-icon [img]="resetIcon" class="w-3 h-3" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div class="visual-stage">
+              <app-neural-core-canvas />
+
+              <!-- Interactive Playable Orbs -->
+              @for (orb of activeOrbs(); track orb.id) {
+                <button
+                  type="button"
+                  class="signal-orb"
+                  [style.left.%]="orb.xPct"
+                  [style.top.%]="orb.yPct"
+                  [style.background]="orb.color"
+                  (click)="catchOrb(orb.id)"
+                  [attr.aria-label]="'Catch ' + orb.label + ' orb for +20 XP'"
+                >
+                  <span class="orb-ping" aria-hidden="true"></span>
+                  <span>+{{ orb.label }}</span>
+                </button>
+              }
+
+              @if (lastHitText()) {
+                <div class="hit-feedback" aria-live="polite">
+                  {{ lastHitText() }}
+                </div>
+              }
+
+              <span class="tech-tag tag-top-left" aria-hidden="true">
+                <span class="tag-pulse"></span> AI Agents
+              </span>
+              <span class="tech-tag tag-top-right" aria-hidden="true">
+                <span class="tag-pulse"></span> Neural Systems
+              </span>
+              <span class="tech-tag tag-bottom-left" aria-hidden="true">
+                <span class="tag-pulse"></span> Real-Time Processing
+              </span>
+              <span class="tech-tag tag-bottom-right" aria-hidden="true">
+                <span class="tag-pulse"></span> Intelligent Automation
+              </span>
+            </div>
+
+            <div class="arena-footer">
+              <span class="font-mono-tech text-[11px] text-slate-600">
+                Tap glowing orbs around the 3D Neural Core to earn XP &amp; unlock the Neural Pilot badge!
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="site-container scroll-cue-wrap">
+        <a
+          href="#credibility"
+          (click)="scrollTo($event, 'credibility')"
+          class="scroll-cue"
+          aria-label="Scroll to overview"
+        >
+          <span class="font-mono-tech text-[11px] tracking-[0.2em] uppercase">Scroll World</span>
+          <lucide-icon [img]="arrowDownIcon" class="w-3.5 h-3.5 scroll-cue-icon" aria-hidden="true" />
+        </a>
+      </div>
+
+      <!-- Credibility Strip styled as Tactile Character Stat Strip -->
+      <div id="credibility" class="credibility-band" appReveal>
+        <div class="site-container">
+          <div class="credibility-row">
+            @for (item of profile.credibilityStrip; track item.label; let idx = $index) {
+              <div class="credibility-item">
+                <span class="credibility-index font-mono-tech">0{{ idx + 1 }}</span>
+                <div>
+                  <div class="credibility-label font-display">{{ item.label }}</div>
+                  <div class="credibility-detail">{{ item.detail }}</div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  `,
+  styles: [
+    `
+      .hero-section {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-top: 96px;
+        overflow: hidden;
+        background: #faf9f5;
+      }
+
+      .hero-ambient {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .ambient-grid {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px);
+        background-size: 26px 26px;
+        mask-image: radial-gradient(ellipse at 60% 35%, black 25%, transparent 80%);
+      }
+
+      .hero-grid {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr;
+        align-items: center;
+        gap: 2.5rem;
+        padding-block: clamp(1.25rem, 3.5vw, 3rem);
+      }
+
+      @media (min-width: 1024px) {
+        .hero-grid {
+          grid-template-columns: 1.08fr 0.92fr;
+          gap: 2.75rem;
+        }
+      }
+
+      .hero-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.34rem 0.78rem;
+        border-radius: var(--radius-xs);
+        background: #ffffff;
+        border: 1.5px solid #0f172a;
+        box-shadow: 2px 2px 0px #0f172a;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        color: #0f172a;
+      }
+
+      .hero-title {
+        margin: 1.25rem 0 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.1em;
+      }
+
+      .hero-line {
+        display: block;
+        animation: fadeSlideUp 650ms var(--ease-out-expo) var(--line-delay, 0ms) both;
+      }
+
+      .hero-copy {
+        max-width: 590px;
+        margin: 0 0 1.8rem;
+      }
+
+      .hero-ctas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+      }
+
+      .hero-meta-bar {
+        margin-top: 1.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.42rem 0.8rem;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 1.5px solid rgba(15, 23, 42, 0.2);
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--color-text-secondary);
+      }
+
+      .status-dot {
+        width: 9px;
+        height: 9px;
+        flex-shrink: 0;
+        border-radius: 9999px;
+        background: var(--color-accent-emerald);
+        border: 1.5px solid #0f172a;
+      }
+
+      .arena-frame {
+        border-radius: 20px;
+        background: #ffffff;
+        border: 2.5px solid #0f172a;
+        box-shadow: 8px 8px 0px #0f172a;
+        overflow: hidden;
+      }
+
+      .arena-hud {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.7rem 1rem;
+        background: #eff2f8;
+        border-bottom: 2px solid #0f172a;
+      }
+
+      .score-chip {
+        padding: 0.18rem 0.55rem;
+        border-radius: 6px;
+        background: #fef3c7;
+        border: 1.5px solid #0f172a;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .reset-orb-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        background: #ffffff;
+        border: 1.5px solid #0f172a;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        color: #0f172a;
+
+        &:hover {
+          background: #dbeafe;
+        }
+      }
+
+      .visual-stage {
+        position: relative;
+        width: 100%;
+        height: clamp(300px, 36vw, 430px);
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at 50% 50%, rgba(59, 102, 245, 0.08), #ffffff 74%);
+        overflow: hidden;
+      }
+
+      .signal-orb {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        z-index: 6;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.34rem 0.65rem;
+        border-radius: 9999px;
+        border: 2px solid #0f172a;
+        box-shadow: 3px 3px 0px #0f172a;
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #0f172a;
+        cursor: pointer;
+        transition: transform 140ms ease;
+
+        &:hover {
+          transform: translate(-50%, -50%) scale(1.1);
+        }
+      }
+
+      .orb-ping {
+        width: 7px;
+        height: 7px;
+        border-radius: 9999px;
+        background: #0f172a;
+        animation: pulseGlow 1.3s ease-in-out infinite;
+      }
+
+      .hit-feedback {
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 7;
+        padding: 0.25rem 0.7rem;
+        border-radius: 9999px;
+        background: #10b981;
+        border: 1.5px solid #0f172a;
+        color: #ffffff;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+
+      .arena-footer {
+        padding: 0.6rem 1rem;
+        background: #faf9f5;
+        border-top: 2px solid #0f172a;
+        text-align: center;
+      }
+
+      .tech-tag {
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.28rem 0.62rem;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1.5px solid #0f172a;
+        box-shadow: 2px 2px 0px #0f172a;
+        font-family: var(--font-mono);
+        font-size: 0.64rem;
+        font-weight: 600;
+        color: #0f172a;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+
+      .tag-pulse {
+        width: 6px;
+        height: 6px;
+        border-radius: 9999px;
+        background: #3b66f5;
+      }
+
+      .tag-top-left { top: 8%; left: 4%; }
+      .tag-top-right { top: 10%; right: 4%; }
+      .tag-bottom-left { bottom: 10%; left: 4%; }
+      .tag-bottom-right { bottom: 8%; right: 4%; }
+
+      .scroll-cue-wrap {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: flex-start;
+        padding-bottom: 1.25rem;
+      }
+
+      .scroll-cue {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--color-text-secondary);
+        text-decoration: none;
+        font-weight: 600;
+
+        &:hover {
+          color: var(--color-accent-primary);
+        }
+      }
+
+      .scroll-cue-icon {
+        animation: floatSlow 2.4s ease-in-out infinite;
+      }
+
+      .credibility-band {
+        position: relative;
+        z-index: 2;
+        border-top: 2px solid #0f172a;
+        border-bottom: 2px solid #0f172a;
+        background: #ffffff;
+      }
+
+      .credibility-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding-block: 1.35rem;
+      }
+
+      @media (min-width: 640px) {
+        .credibility-row {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .credibility-row {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 0;
+        }
+      }
+
+      .credibility-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.9rem;
+
+        @media (min-width: 1024px) {
+          padding-inline: 1.5rem;
+          border-right: 2px dashed rgba(15, 23, 42, 0.16);
+
+          &:first-child { padding-left: 0; }
+          &:last-child { border-right: none; padding-right: 0; }
+        }
+      }
+
+      .credibility-index {
+        padding: 0.15rem 0.45rem;
+        border-radius: 5px;
+        background: #fef3c7;
+        border: 1.5px solid #0f172a;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .credibility-label {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--color-text-primary);
+        line-height: 1.25;
+      }
+
+      .credibility-detail {
+        margin-top: 0.2rem;
+        font-size: 0.85rem;
+        color: var(--color-text-secondary);
+      }
+    `,
+  ],
+})
+export class HeroSectionComponent implements OnInit, OnDestroy {
+  private readonly data = inject(PortfolioDataService);
+  private readonly motion = inject(MotionService);
+  readonly game = inject(GameStateService);
+
+  readonly profile = this.data.profile;
+  readonly arrowRightIcon = ArrowRight;
+  readonly arrowDownIcon = ArrowDown;
+  readonly sparklesIcon = Sparkles;
+  readonly crosshairIcon = Crosshair;
+  readonly resetIcon = RotateCcw;
+
+  readonly activeOrbs = signal<SignalOrb[]>([]);
+  readonly lastHitText = signal('');
+
+  private nextOrbId = 1;
+  private hitTimer: number | null = null;
+  private readonly orbLabels = ['LLM', 'RAG', 'VAD', 'SIP', 'API', 'SQL'];
+  private readonly orbColors = ['#FEF08A', '#BFDBFE', '#DDD6FE', '#A5F3FC', '#BBF7D0'];
+
+  ngOnInit(): void {
+    this.activeOrbs.set([
+      this.createOrb(26, 30),
+      this.createOrb(74, 64),
+    ]);
+  }
+
+  catchOrb(orbId: number): void {
+    this.game.recordHeroOrbCatch();
+    this.lastHitText.set('+20 XP • Signal Linked!');
+    if (this.hitTimer !== null) {
+      window.clearTimeout(this.hitTimer);
+    }
+    this.hitTimer = window.setTimeout(() => this.lastHitText.set(''), 1200);
+
+    this.activeOrbs.update((list) => {
+      const remaining = list.filter((o) => o.id !== orbId);
+      return [...remaining, this.createOrb()];
+    });
+  }
+
+  spawnNewOrb(): void {
+    this.activeOrbs.set([this.createOrb(), this.createOrb()]);
+  }
+
+  private createOrb(fixedX?: number, fixedY?: number): SignalOrb {
+    const id = this.nextOrbId++;
+    const xPct = fixedX ?? Math.round(20 + Math.random() * 60);
+    const yPct = fixedY ?? Math.round(22 + Math.random() * 54);
+    return {
+      id,
+      xPct,
+      yPct,
+      label: this.orbLabels[id % this.orbLabels.length],
+      color: this.orbColors[id % this.orbColors.length],
+    };
+  }
+
+  scrollTo(event: Event, sectionId: string): void {
+    event.preventDefault();
+    this.motion.scrollToTarget(sectionId);
+  }
+
+  ngOnDestroy(): void {
+    if (this.hitTimer !== null) {
+      window.clearTimeout(this.hitTimer);
+    }
+  }
+}

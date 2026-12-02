@@ -1,0 +1,4 @@
+# Controlled sharing default: update Disallow to Allow when public indexing is desired.
+# Note: robots.txt and noindex meta tags do not make a website private.
+User-agent: *
+Disallow: /
