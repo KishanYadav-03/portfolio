@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <radialGradient id="bgGlow1" cx="0.25" cy="0.3" r="0.55">
+      <stop offset="0%" stop-color="#3B66F5" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#F8FAFC" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bgGlow2" cx="0.82" cy="0.6" r="0.45">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#F8FAFC" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3B66F5" />
+      <stop offset="50%" stop-color="#7C3AED" />
+      <stop offset="100%" stop-color="#0891B2" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#F8FAFC" />
+  <rect width="1200" height="630" fill="url(#bgGlow1)" />
+  <rect width="1200" height="630" fill="url(#bgGlow2)" />
+  <g stroke="rgba(15,23,42,0.05)" stroke-width="1">
+    <path d="M0 120H1200M0 240H1200M0 360H1200M0 480H1200" />
+    <path d="M200 0V630M400 0V630M600 0V630M800 0V630M1000 0V630" />
+  </g>
+  <rect x="88" y="88" width="1024" height="454" rx="24" fill="#FFFFFF" fill-opacity="0.88" stroke="rgba(15,23,42,0.08)" />
+  <text x="140" y="185" fill="#0891B2" font-family="monospace" font-size="18" letter-spacing="4">INTELLIGENCE IN MOTION</text>
+  <text x="140" y="275" fill="#0F172A" font-family="sans-serif" font-size="60" font-weight="700">Kishan Kumar Yadav</text>
+  <text x="140" y="340" fill="#475569" font-family="sans-serif" font-size="32" font-weight="500">Full-Stack Software Developer &amp; AI Engineer</text>
+  <rect x="140" y="385" width="320" height="4" rx="2" fill="url(#accentLine)" />
+  <text x="140" y="455" fill="#475569" font-family="sans-serif" font-size="22">AI Voice Agents • RAG Chatbots • SaaS Platforms • Business Automation</text>
+  <circle cx="965" cy="315" r="95" stroke="#3B66F5" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="6 6" />
+  <circle cx="965" cy="315" r="56" stroke="#7C3AED" stroke-opacity="0.5" stroke-width="2" />
+  <circle cx="965" cy="315" r="14" fill="#0891B2" />
+</svg>
