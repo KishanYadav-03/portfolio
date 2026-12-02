@@ -8,17 +8,16 @@ describe('ContactSectionComponent', () => {
     }).compileComponents();
   });
 
-  it('should render WhatsApp direct channel with prefilled sample template', () => {
+  it('should not publish an unconfigured personal contact number', () => {
     const fixture = TestBed.createComponent(ContactSectionComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    const waLink = compiled.querySelector('a[href^="https://wa.me/916392050022"]');
-    expect(waLink?.textContent).toContain('WhatsApp');
-    expect(waLink?.textContent).toContain('+91 6392050022');
-    expect(waLink?.getAttribute('href')).toContain('text=');
+    expect(compiled.querySelector('a[href^="https://wa.me/"]')).toBeNull();
+    expect(compiled.querySelector('a[href="https://github.com/KishanYadav-03"]')).toBeTruthy();
+    expect(compiled.textContent).toContain('Email and WhatsApp are not configured.');
   });
 
-  it('should require fullName, valid workEmail, and min-length description', () => {
+  it('should validate enquiry fields and block email drafts without a configured recipient', () => {
     const fixture = TestBed.createComponent(ContactSectionComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -36,9 +35,15 @@ describe('ContactSectionComponent', () => {
     });
 
     expect(component.enquiryForm.valid).toBeTrue();
-    const mailto = component.buildMailtoUrl();
-    expect(mailto).toContain('mailto:');
-    expect(mailto).toContain(encodeURIComponent('AI Voice Agent'));
-    expect(mailto).toContain(encodeURIComponent('Jane Doe'));
+    expect(component.buildMailtoUrl()).toBeNull();
+    component.onSubmit();
+    expect(component.statusMessage()).toContain('Email delivery is not configured');
+
+    fixture.detectChanges();
+    expect(
+      (fixture.nativeElement as HTMLElement)
+        .querySelector<HTMLButtonElement>('button[type="submit"]')
+        ?.disabled
+    ).toBeTrue();
   });
 });

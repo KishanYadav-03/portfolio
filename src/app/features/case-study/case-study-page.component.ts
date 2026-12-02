@@ -1,6 +1,7 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   LucideAngularModule,
   ArrowLeft,
@@ -24,14 +25,13 @@ import { ProjectMockupComponent } from '../../shared/components/project-mockup/p
   selector: 'app-case-study-page',
   standalone: true,
   imports: [
-    CommonModule,
     RouterLink,
     LucideAngularModule,
-    ProjectMockupComponent,
-  ],
+    ProjectMockupComponent
+],
   template: `
     @if (project(); as proj) {
-      <main id="main-content" class="case-study-shell">
+      <main id="main-content" class="case-study-shell" tabindex="-1">
         <div class="site-container">
           <!-- Back Breadcrumb -->
           <div class="breadcrumb-row">
@@ -101,7 +101,19 @@ import { ProjectMockupComponent } from '../../shared/components/project-mockup/p
               <div class="screenshots-grid mt-6">
                 @for (shot of proj.screenshots; track shot.src) {
                   <figure class="shot-card">
-                    <img [src]="shot.src" [alt]="shot.caption" loading="lazy" class="w-full rounded-lg" />
+                    @if (!isImageUnavailable(shot.src)) {
+                      <img
+                        [src]="shot.src"
+                        [alt]="shot.caption"
+                        loading="lazy"
+                        class="w-full rounded-lg"
+                        (error)="markImageUnavailable(shot.src)"
+                      />
+                    } @else {
+                      <p class="text-sm text-slate-600" role="status">
+                        Screenshot unavailable; see its caption below.
+                      </p>
+                    }
                     <figcaption class="text-xs text-slate-600 mt-2">{{ shot.caption }}</figcaption>
                   </figure>
                 }
@@ -144,15 +156,20 @@ import { ProjectMockupComponent } from '../../shared/components/project-mockup/p
             <span class="section-kicker">System Architecture</span>
             <h2 id="arch-heading" class="heading-sub mt-3">High-Level Pipeline &amp; Data Flow</h2>
 
-            @if (proj.architectureDiagram) {
+            @if (proj.architectureDiagram && !isImageUnavailable(proj.architectureDiagram)) {
               <div class="mt-5 rounded-2xl overflow-hidden border border-slate-200 p-3 bg-white">
                 <img
                   [src]="proj.architectureDiagram"
                   [alt]="proj.title + ' architecture diagram'"
                   class="w-full rounded-xl"
                   loading="lazy"
+                  (error)="markImageUnavailable(proj.architectureDiagram)"
                 />
               </div>
+            } @else if (proj.architectureDiagram) {
+              <p class="text-sm text-slate-600 mt-5" role="status">
+                Diagram unavailable; the architecture summary below remains available.
+              </p>
             }
 
             <div class="arch-grid mt-6">
@@ -198,7 +215,7 @@ import { ProjectMockupComponent } from '../../shared/components/project-mockup/p
             </div>
           </section>
 
-          <!-- Challenges & Business Benefits -->
+          <!-- Challenges & Potential Business Benefits -->
           <section class="cs-two-col mt-6">
             <div class="cs-card">
               <div class="flex items-center gap-2 font-display text-lg font-semibold text-slate-900">
@@ -215,7 +232,7 @@ import { ProjectMockupComponent } from '../../shared/components/project-mockup/p
             <div class="cs-card">
               <div class="flex items-center gap-2 font-display text-lg font-semibold text-slate-900">
                 <lucide-icon [img]="checkIcon" class="w-4 h-4 text-emerald-600" aria-hidden="true" />
-                <span>Business Benefits</span>
+                <span>Potential Business Benefits</span>
               </div>
               <ul class="bullet-list mt-4" role="list">
                 @for (benefit of proj.businessBenefits; track benefit) {
@@ -531,6 +548,7 @@ import { ProjectMockupComponent } from '../../shared/components/project-mockup/p
   ],
 })
 export class CaseStudyPageComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly data = inject(PortfolioDataService);
@@ -551,9 +569,10 @@ export class CaseStudyPageComponent implements OnInit {
   readonly project = signal<Project | undefined>(undefined);
   readonly adjacent = signal<{ prev: Project; next: Project } | undefined>(undefined);
   readonly relatedServices = signal<ServiceItem[]>([]);
+  private readonly unavailableImages = signal<Set<string>>(new Set());
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params) => {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const slug = params.get('slug') ?? '';
       const found = this.data.getProjectBySlug(slug);
       this.project.set(found);
@@ -586,5 +605,13 @@ export class CaseStudyPageComponent implements OnInit {
         this.motion.scrollToTarget('contact');
       }, 90);
     });
+  }
+
+  isImageUnavailable(src: string): boolean {
+    return this.unavailableImages().has(src);
+  }
+
+  markImageUnavailable(src: string): void {
+    this.unavailableImages.update((sources) => new Set(sources).add(src));
   }
 }

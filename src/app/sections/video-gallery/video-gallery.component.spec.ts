@@ -15,9 +15,15 @@ describe('VideoGallerySectionComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const firstVideo = component.videos[0];
-    expect(firstVideo.videoUrl).toBeUndefined();
-    component.openModal(firstVideo);
+    expect(component.videos).toEqual([]);
+    component.openModal({
+      id: 'unconfigured',
+      category: 'Demo',
+      title: 'Unconfigured walkthrough',
+      description: 'Not published',
+      duration: '00:00',
+      videoUrl: undefined,
+    });
     expect(component.activeVideo()).toBeNull();
   });
 
@@ -38,5 +44,25 @@ describe('VideoGallerySectionComponent', () => {
     expect(component.activeVideo()?.id).toBe('demo');
     component.closeModal();
     expect(component.activeVideo()).toBeNull();
+  });
+
+  it('should reject arbitrary embed and script URLs', () => {
+    const fixture = TestBed.createComponent(VideoGallerySectionComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const invalidVideo = {
+      id: 'invalid',
+      category: 'Demo',
+      title: 'Unsupported source',
+      description: 'Test',
+      duration: '01:00',
+      videoUrl: 'https://example.com/embed/anything',
+    };
+
+    component.openModal(invalidVideo);
+    expect(component.activeVideo()).toBeNull();
+    expect(component.isSupportedVideoUrl('javascript:alert(1)')).toBeFalse();
+    expect(component.getSafeEmbedUrl(invalidVideo.videoUrl)).toBeNull();
   });
 });

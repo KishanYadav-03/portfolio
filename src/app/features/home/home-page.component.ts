@@ -1,4 +1,4 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   Component,
@@ -21,15 +21,12 @@ import { TechnologyStackSectionComponent } from '../../sections/technology-stack
 import { IndustriesSectionComponent } from '../../sections/industries/industries.component';
 import { ProcessSectionComponent } from '../../sections/process/process.component';
 import { EngagementSectionComponent } from '../../sections/engagement/engagement.component';
-// Temporarily commented out until video walkthrough URLs are configured
-// import { VideoGallerySectionComponent } from '../../sections/video-gallery/video-gallery.component';
 import { ContactSectionComponent } from '../../sections/contact/contact.component';
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
   imports: [
-    CommonModule,
     HeroSectionComponent,
     AboutSectionComponent,
     ServicesSectionComponent,
@@ -39,11 +36,10 @@ import { ContactSectionComponent } from '../../sections/contact/contact.componen
     IndustriesSectionComponent,
     ProcessSectionComponent,
     EngagementSectionComponent,
-    // VideoGallerySectionComponent,
-    ContactSectionComponent,
-  ],
+    ContactSectionComponent
+],
   template: `
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
       <app-hero-section />
       <app-about-section />
       <app-services-section (requestService)="onServiceRequested($event)" />
@@ -53,8 +49,6 @@ import { ContactSectionComponent } from '../../sections/contact/contact.componen
       <app-industries-section />
       <app-process-section />
       <app-engagement-section />
-      <!-- Temporarily commented out until video walkthrough URLs are ready -->
-      <!-- <app-video-gallery-section /> -->
       <app-contact-section [preselectedProjectType]="selectedProjectType()" />
     </main>
   `,

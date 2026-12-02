@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, inject } from '@angular/core';
 import { LucideAngularModule, ArrowUpRight, Handshake } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
@@ -8,7 +8,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 @Component({
   selector: 'app-engagement-section',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, RevealOnScrollDirective],
+  imports: [LucideAngularModule, RevealOnScrollDirective],
   template: `
     <section id="engagement" class="section-block engagement-section" aria-labelledby="engagement-heading">
       <div class="site-container">
@@ -72,9 +72,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   styles: [
     `
       .engagement-section {
-        background: var(--color-surface);
-        border-top: 1px solid var(--color-border);
-        border-bottom: 1px solid var(--color-border);
+        background: var(--color-bg-secondary);
       }
 
       .eng-header {
@@ -94,12 +92,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .eng-grid {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 1px;
-        background: var(--color-border);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-xl);
-        overflow: hidden;
-        box-shadow: var(--shadow-sm);
+        gap: 0 clamp(2rem, 5vw, 5rem);
       }
 
       @media (min-width: 768px) {
@@ -111,13 +104,9 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .eng-row {
         display: flex;
         flex-direction: column;
-        padding: clamp(1.5rem, 3vw, 2.15rem);
-        background: #ffffff;
-        transition: background 180ms ease;
-
-        &:hover {
-          background: #fcfdff;
-        }
+        min-width: 0;
+        padding: 1.65rem 0 1.8rem;
+        border-top: 1px solid var(--color-border-medium);
       }
 
       .eng-top {
@@ -131,17 +120,17 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         font-family: var(--font-mono);
         font-size: 0.67rem;
         font-weight: 500;
-        color: #1d4ed8;
-        padding: 0.22rem 0.65rem;
-        border-radius: 9999px;
-        background: rgba(37, 99, 235, 0.07);
-        border: 1px solid rgba(37, 99, 235, 0.14);
+        color: #9f3f2a;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        border: 0;
       }
 
       .eng-foot {
         margin-top: auto;
         padding-top: 0.9rem;
-        border-top: 1px solid rgba(15, 23, 42, 0.06);
+        border-top: 1px solid rgba(23, 35, 31, 0.1);
       }
 
       .eng-cta-bar {
@@ -149,11 +138,8 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         flex-direction: column;
         align-items: flex-start;
         gap: 1.25rem;
-        padding: 1.5rem 1.75rem;
-        border-radius: var(--radius-lg);
-        background: #ffffff;
-        border: 1px solid var(--color-border);
-        box-shadow: var(--shadow-sm);
+        padding: 1.5rem 0 0;
+        border-top: 1px solid var(--color-border-medium);
 
         @media (min-width: 768px) {
           flex-direction: row;
@@ -166,11 +152,17 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         width: 42px;
         height: 42px;
         border-radius: 11px;
-        background: rgba(37, 99, 235, 0.08);
-        border: 1px solid rgba(37, 99, 235, 0.16);
+        background: rgba(201, 86, 56, 0.08);
+        border: 1px solid rgba(201, 86, 56, 0.16);
         display: grid;
         place-items: center;
         flex-shrink: 0;
+      }
+
+      @media (max-width: 767px) {
+        .eng-grid {
+          grid-template-columns: 1fr;
+        }
       }
     `,
   ],

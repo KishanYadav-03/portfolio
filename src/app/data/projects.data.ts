@@ -75,7 +75,7 @@ export const PROJECTS_DATA: Project[] = [
     ],
     relatedServiceIds: ['ai-voice-agents', 'rag-chatbots-agents', 'full-stack-development'],
     visualVariant: 'conversational-platform',
-    previewBadge: 'Illustrative Interface Preview',
+    previewBadge: 'Illustrative Preview • Simulated Data',
   },
   {
     slug: 'healthcare-ai-appointment-assistant',
@@ -139,7 +139,7 @@ export const PROJECTS_DATA: Project[] = [
     ],
     relatedServiceIds: ['ai-voice-agents', 'ai-business-automation'],
     visualVariant: 'healthcare-voice',
-    previewBadge: 'Illustrative Interface Preview (Fictional Patient Data)',
+    previewBadge: 'Illustrative Preview • Fictional Patient Data',
   },
   {
     slug: 'enterprise-rag-knowledge-assistant',
@@ -204,7 +204,7 @@ export const PROJECTS_DATA: Project[] = [
     ],
     relatedServiceIds: ['rag-chatbots-agents', 'backend-api-engineering'],
     visualVariant: 'rag-pipeline',
-    previewBadge: 'Illustrative Interface Preview',
+    previewBadge: 'Illustrative Preview • Simulated Data',
   },
   {
     slug: 'ai-call-transcription-quality-monitoring',
@@ -268,7 +268,7 @@ export const PROJECTS_DATA: Project[] = [
     ],
     relatedServiceIds: ['speech-ai-call-analytics', 'backend-api-engineering'],
     visualVariant: 'call-analytics',
-    previewBadge: 'Illustrative Interface Preview',
+    previewBadge: 'Illustrative Preview • Simulated Data',
   },
   {
     slug: 'business-management-web-application',
@@ -325,6 +325,6 @@ export const PROJECTS_DATA: Project[] = [
     ],
     relatedServiceIds: ['full-stack-development', 'backend-api-engineering'],
     visualVariant: 'business-app',
-    previewBadge: 'Illustrative Interface Preview',
+    previewBadge: 'Illustrative Preview • Simulated Data',
   },
 ];

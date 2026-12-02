@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import {
   LucideAngularModule,
@@ -248,7 +248,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
 @Component({
   selector: 'app-architecture-section',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, RevealOnScrollDirective],
+  imports: [LucideAngularModule, RevealOnScrollDirective],
   template: `
     <section
       id="architecture"
@@ -267,14 +267,13 @@ const ARCHITECTURE_MODES: ArchMode[] = [
             </h2>
           </div>
 
-          <div class="mode-tabs" role="tablist" aria-label="System architecture modes">
+          <div class="mode-tabs" role="group" aria-label="System architecture modes">
             @for (mode of modes; track mode.id) {
               <button
                 type="button"
-                role="tab"
                 class="mode-tab"
                 [class.mode-tab--active]="activeModeId() === mode.id"
-                [attr.aria-selected]="activeModeId() === mode.id"
+                [attr.aria-pressed]="activeModeId() === mode.id"
                 (click)="selectMode(mode.id)"
               >
                 {{ mode.title }}
@@ -294,6 +293,9 @@ const ARCHITECTURE_MODES: ArchMode[] = [
                 </span>
               </div>
               <p class="text-sm text-slate-600 mt-0.5 mb-0">{{ activeMode().subtitle }}</p>
+              <p class="font-mono-tech text-[10px] uppercase tracking-wider text-slate-500 mt-2 mb-0">
+                Illustrative topology · local simulation only; no live AI or backend request.
+              </p>
             </div>
 
             <button
@@ -304,7 +306,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
               [disabled]="signalRunning()"
             >
               <lucide-icon [img]="signalRunning() ? activityIcon : playIcon" class="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{{ signalRunning() ? 'Tracing Signal...' : 'Trace Live Signal' }}</span>
+              <span>{{ signalRunning() ? 'Simulating Data Flow...' : 'Simulate Data Flow' }}</span>
             </button>
           </div>
 
@@ -324,8 +326,8 @@ const ARCHITECTURE_MODES: ArchMode[] = [
               >
                 <defs>
                   <linearGradient id="wireActiveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#2563eb" />
-                    <stop offset="100%" stop-color="#0891b2" />
+                    <stop offset="0%" stop-color="#d77858" />
+                    <stop offset="100%" stop-color="#82aaa0" />
                   </linearGradient>
                   <marker
                     id="wireArrow"
@@ -336,7 +338,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
                     markerHeight="5"
                     orient="auto-start-reverse"
                   >
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="rgba(15, 23, 42, 0.25)" />
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="rgba(255, 250, 240, 0.34)" />
                   </marker>
                   <marker
                     id="wireArrowActive"
@@ -347,7 +349,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
                     markerHeight="5.5"
                     orient="auto-start-reverse"
                   >
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d77858" />
                   </marker>
                 </defs>
 
@@ -368,7 +370,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
                   <path
                     [attr.d]="wire.d"
                     fill="none"
-                    [attr.stroke]="signalStep() >= wire.toIndex ? 'url(#wireActiveGrad)' : 'rgba(15, 23, 42, 0.14)'"
+                    [attr.stroke]="signalStep() >= wire.toIndex ? 'url(#wireActiveGrad)' : 'rgba(255, 250, 240, 0.18)'"
                     [attr.stroke-width]="signalStep() >= wire.toIndex ? 2.5 : 1.75"
                     [attr.marker-end]="signalStep() >= wire.toIndex ? 'url(#wireArrowActive)' : 'url(#wireArrow)'"
                     class="wire-path"
@@ -378,7 +380,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
                     <path
                       [attr.d]="wire.d"
                       fill="none"
-                      stroke="#2563eb"
+                      stroke="#d77858"
                       stroke-width="3"
                       stroke-dasharray="8 16"
                       class="wire-flow-anim"
@@ -481,7 +483,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
             </div>
 
             <div class="flex flex-wrap items-center md:justify-end gap-2">
-              @for (proto of selectedNode().protocols; track proto) {
+              @for (proto of selectedNode().protocols; track $index) {
                 <span class="tech-pill">{{ proto }}</span>
               }
             </div>
@@ -493,9 +495,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
   styles: [
     `
       .arch-section {
-        background: var(--color-surface);
-        border-top: 1px solid var(--color-border);
-        border-bottom: 1px solid var(--color-border);
+        background: #e8e4d9;
       }
 
       .arch-head {
@@ -518,8 +518,8 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         gap: 0.3rem;
         padding: 0.3rem;
         border-radius: 16px;
-        background: rgba(255, 255, 255, 0.86);
-        border: 1px solid var(--color-border);
+        background: rgba(255, 253, 248, 0.72);
+        border: 1px solid rgba(23, 35, 31, 0.12);
       }
 
       @media (min-width: 768px) {
@@ -544,22 +544,39 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
 
         &:hover {
-          color: #0f172a;
+          color: var(--color-ink);
         }
 
         &.mode-tab--active {
-          background: #0f172a;
+          background: var(--color-ink);
           color: #ffffff;
           box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
         }
       }
 
       .arch-playground {
+        position: relative;
+        overflow: hidden;
         padding: clamp(1.25rem, 3vw, 2.25rem);
-        border-radius: var(--radius-xl);
-        background: #ffffff;
-        border: 1px solid var(--color-border);
-        box-shadow: var(--shadow-lg);
+        border-radius: 6px;
+        background:
+          radial-gradient(ellipse at 94% 8%, rgba(201, 86, 56, 0.16), transparent 28%),
+          #14211f;
+        color: #fffaf0;
+        box-shadow: 0 28px 70px rgba(23, 35, 31, 0.18);
+      }
+
+      .arch-playground .text-slate-950,
+      .arch-playground .text-slate-900 {
+        color: #fffaf0;
+      }
+
+      .arch-playground .text-slate-600 {
+        color: rgba(255, 250, 240, 0.68);
+      }
+
+      .arch-playground .text-slate-500 {
+        color: rgba(255, 250, 240, 0.5);
       }
 
       .playground-topbar {
@@ -569,19 +586,19 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         justify-content: space-between;
         gap: 1rem;
         padding-bottom: 1.35rem;
-        border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+        border-bottom: 1px solid rgba(255, 250, 240, 0.14);
       }
 
       .live-indicator {
         width: 8px;
         height: 8px;
         border-radius: 9999px;
-        background: #10b981;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+        background: #82aaa0;
+        box-shadow: 0 0 0 3px rgba(130, 170, 160, 0.18);
 
         &.live-indicator--running {
-          background: #2563eb;
-          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+          background: #d77858;
+          box-shadow: 0 0 0 4px rgba(215, 120, 88, 0.2);
           animation: pulseGlow 1s ease-in-out infinite;
         }
       }
@@ -592,7 +609,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         gap: 0.45rem;
         padding: 0.55rem 1.05rem;
         border-radius: 9999px;
-        background: #0f172a;
+        background: #c95638;
         color: #ffffff;
         border: none;
         font-family: var(--font-mono);
@@ -603,7 +620,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         transition: background 180ms ease, transform 180ms var(--ease-out-expo), opacity 180ms ease;
 
         &:hover:not(:disabled) {
-          background: #2563eb;
+          background: #a9432e;
           transform: translateY(-1px);
         }
 
@@ -651,12 +668,12 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         position: relative;
         width: 100%;
         height: 320px;
-        border-radius: 16px;
+        border-radius: 3px;
         background:
-          radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px),
-          linear-gradient(180deg, #fafbfc 0%, #f4f7fb 100%);
-        background-size: 22px 22px, 100% 100%;
-        border: 1px solid rgba(15, 23, 42, 0.07);
+          radial-gradient(rgba(255, 250, 240, 0.11) 1px, transparent 1px),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.08));
+        background-size: 24px 24px, 100% 100%;
+        border: 1px solid rgba(255, 250, 240, 0.12);
         overflow: hidden;
       }
 
@@ -692,9 +709,9 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         width: 185px;
         padding: 0.75rem 0.9rem;
         border-radius: 12px;
-        background: rgba(255, 255, 255, 0.96);
-        border: 1px solid rgba(15, 23, 42, 0.11);
-        box-shadow: var(--shadow-sm);
+        background: #1c2d29;
+        border: 1px solid rgba(255, 250, 240, 0.16);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
         text-align: left;
         cursor: pointer;
         z-index: 2;
@@ -706,30 +723,30 @@ const ARCHITECTURE_MODES: ArchMode[] = [
 
         &:hover {
           transform: translate(-50%, calc(-50% - 2px));
-          border-color: rgba(37, 99, 235, 0.35);
-          box-shadow: var(--shadow-md);
+          border-color: rgba(215, 120, 88, 0.65);
+          box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
         }
 
         &.topo-node--active {
-          border-color: #2563eb;
-          background: #eff6ff;
-          box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.25);
+          border-color: #d77858;
+          background: #293a33;
+          box-shadow: 0 10px 24px -8px rgba(215, 120, 88, 0.25);
         }
 
         &.topo-node--lit {
-          background: #0f172a;
-          border-color: #0f172a;
+          background: #c95638;
+          border-color: #c95638;
           transform: translate(-50%, calc(-50% - 3px)) scale(1.03);
-          box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.32);
+          box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.34);
 
-          .topo-layer { color: #60a5fa; }
-          .topo-step { color: #94a3b8; }
+          .topo-layer { color: #fff0df; }
+          .topo-step { color: rgba(255, 250, 240, 0.68); }
           .topo-label { color: #ffffff; }
         }
 
         &.topo-node--passed:not(.topo-node--lit) {
-          border-color: rgba(5, 150, 105, 0.35);
-          background: #f0fdf4;
+          border-color: rgba(130, 170, 160, 0.42);
+          background: #243d35;
         }
       }
 
@@ -746,21 +763,21 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: #2563eb;
+        color: #e39a79;
       }
 
       .topo-step {
         font-family: var(--font-mono);
         font-size: 0.62rem;
         font-weight: 500;
-        color: #94a3b8;
+        color: rgba(255, 250, 240, 0.5);
       }
 
       .topo-label {
         font-family: var(--font-display);
         font-size: 0.86rem;
         font-weight: 600;
-        color: #0f172a;
+        color: #fffaf0;
         margin-top: 0.22rem;
         white-space: nowrap;
         overflow: hidden;
@@ -776,25 +793,25 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         width: 100%;
         padding: 0.8rem 1rem;
         border-radius: 12px;
-        background: #f8fafc;
-        border: 1px solid rgba(15, 23, 42, 0.09);
+        background: #1c2d29;
+        border: 1px solid rgba(255, 250, 240, 0.13);
         cursor: pointer;
 
         &.mobile-node--active {
-          border-color: #2563eb;
-          background: #eff6ff;
+          border-color: #d77858;
+          background: #293a33;
         }
 
         &.mobile-node--lit {
-          background: #0f172a;
-          border-color: #0f172a;
+          background: #c95638;
+          border-color: #c95638;
           color: #ffffff;
           .font-display { color: #ffffff; }
         }
 
         &.mobile-node--passed:not(.mobile-node--lit) {
-          background: #f0fdf4;
-          border-color: rgba(5, 150, 105, 0.3);
+          background: #243d35;
+          border-color: rgba(130, 170, 160, 0.36);
         }
       }
 
@@ -802,14 +819,14 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         width: 28px;
         height: 28px;
         border-radius: 9999px;
-        background: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.14);
+        background: #20302b;
+        border: 1px solid rgba(255, 250, 240, 0.2);
         display: grid;
         place-items: center;
         font-family: var(--font-mono);
         font-size: 0.68rem;
         font-weight: 600;
-        color: #0f172a;
+        color: #fffaf0;
         flex-shrink: 0;
       }
 
@@ -827,7 +844,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
       .ext-stem {
         width: 1.5px;
         height: 14px;
-        background: linear-gradient(180deg, rgba(109, 40, 217, 0.45), rgba(109, 40, 217, 0.15));
+        background: linear-gradient(180deg, rgba(215, 120, 88, 0.7), rgba(215, 120, 88, 0.15));
       }
 
       .ext-grid {
@@ -850,17 +867,17 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         gap: 0.7rem;
         padding: 0.75rem 0.9rem;
         border-radius: 12px;
-        background: #faf9ff;
-        border: 1px solid rgba(109, 40, 217, 0.16);
+        background: #1c2d29;
+        border: 1px solid rgba(255, 250, 240, 0.14);
         cursor: pointer;
         transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
 
         &:hover,
         &.ext-node--active {
           transform: translateY(-2px);
-          background: #f5f3ff;
-          border-color: rgba(109, 40, 217, 0.45);
-          box-shadow: var(--shadow-sm);
+          background: #293a33;
+          border-color: rgba(215, 120, 88, 0.56);
+          box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
         }
       }
 
@@ -870,8 +887,26 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         gap: 1.25rem;
         padding: 1.25rem 1.4rem;
         border-radius: 14px;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 250, 240, 0.12);
+      }
+
+      .node-inspector .text-slate-300 {
+        color: rgba(255, 250, 240, 0.24);
+      }
+
+      .node-inspector .text-blue-700 {
+        color: #e39a79;
+      }
+
+      .topo-layer,
+      .mobile-node .text-blue-600 {
+        color: #e39a79;
+      }
+
+      .ext-node .text-slate-900,
+      .ext-node .text-slate-500 {
+        color: #fffaf0;
       }
 
       @media (min-width: 768px) {

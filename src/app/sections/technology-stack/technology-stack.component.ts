@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, computed, inject, signal } from '@angular/core';
 import { LucideAngularModule, Cpu, Network } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
@@ -8,7 +8,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 @Component({
   selector: 'app-technology-stack-section',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, RevealOnScrollDirective],
+  imports: [LucideAngularModule, RevealOnScrollDirective],
   template: `
     <section id="toolkit" class="section-block tech-section" aria-labelledby="tech-heading">
       <div class="site-container">
@@ -118,10 +118,9 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         flex-direction: column;
         gap: 1rem;
         padding: 1.25rem 1.45rem;
-        border-radius: var(--radius-lg);
-        background: #ffffff;
-        border: 1px solid var(--color-border);
-        box-shadow: var(--shadow-sm);
+        border-radius: 4px;
+        background: var(--color-ink);
+        color: #fffaf0;
       }
 
       @media (min-width: 1024px) {
@@ -136,8 +135,8 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         width: 38px;
         height: 38px;
         border-radius: 10px;
-        background: rgba(37, 99, 235, 0.08);
-        border: 1px solid rgba(37, 99, 235, 0.16);
+        background: rgba(215, 120, 88, 0.16);
+        border: 1px solid rgba(215, 120, 88, 0.3);
         display: grid;
         place-items: center;
         flex-shrink: 0;
@@ -146,44 +145,38 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .conn-chip {
         padding: 0.28rem 0.65rem;
         border-radius: 9999px;
-        background: #f8fafc;
-        border: 1px solid rgba(15, 23, 42, 0.1);
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 250, 240, 0.17);
         font-family: var(--font-mono);
         font-size: 0.7rem;
         font-weight: 500;
-        color: #1e293b;
+        color: #fffaf0;
         cursor: pointer;
         transition: all 160ms ease;
 
         &:hover {
-          background: #eff6ff;
-          border-color: rgba(37, 99, 235, 0.35);
-          color: #1d4ed8;
+          background: rgba(215, 120, 88, 0.18);
+          border-color: rgba(215, 120, 88, 0.55);
+          color: #fffaf0;
         }
       }
 
       .tech-grid {
         display: grid;
-        grid-template-columns: 1fr;
-        gap: 1px;
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-        background: var(--color-border);
-        border: 1px solid var(--color-border);
-        box-shadow: var(--shadow-sm);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: clamp(1.25rem, 3vw, 3rem);
       }
 
-      @media (min-width: 640px) { .tech-grid { grid-template-columns: repeat(2, 1fr); } }
-      @media (min-width: 1200px) { .tech-grid { grid-template-columns: repeat(4, 1fr); } }
+      @media (min-width: 1200px) {
+        .tech-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
 
       .tech-category {
-        padding: 1.4rem;
-        background: #ffffff;
-        transition: background 180ms ease;
-
-        &:hover {
-          background: #fcfdff;
-        }
+        min-width: 0;
+        padding: 1.35rem 0 1.6rem;
+        border-top: 1px solid var(--color-border-medium);
       }
 
       .cat-header { display: flex; align-items: center; gap: 0.55rem; }
@@ -201,32 +194,55 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .eco-pill {
         padding: 0.32rem 0.66rem;
         border-radius: 7px;
-        background: #f8fafc;
-        border: 1px solid rgba(15, 23, 42, 0.08);
+        background: rgba(255, 253, 248, 0.58);
+        border: 1px solid rgba(23, 35, 31, 0.12);
         font-family: var(--font-mono);
         font-size: 0.71rem;
         font-weight: 500;
-        color: #334155;
+        color: var(--color-text-secondary);
         cursor: pointer;
         transition: all 150ms ease;
 
         &:hover {
-          background: #eff6ff;
-          border-color: rgba(37, 99, 235, 0.3);
-          color: #0f172a;
+          background: rgba(201, 86, 56, 0.08);
+          border-color: rgba(201, 86, 56, 0.4);
+          color: var(--color-ink);
         }
 
         &.eco-pill--selected {
           color: #ffffff;
-          background: #0f172a;
-          border-color: #0f172a;
-          box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+          background: var(--color-ink);
+          border-color: var(--color-ink);
+          box-shadow: 0 4px 10px rgba(23, 35, 31, 0.16);
         }
 
         &.eco-pill--linked {
-          color: #065f46;
-          background: #ecfdf5;
-          border-color: rgba(5, 150, 105, 0.35);
+          color: #3e6e55;
+          background: #e8eee4;
+          border-color: rgba(79, 121, 96, 0.35);
+        }
+      }
+
+      .synergy-bar .text-slate-950 {
+        color: #fffaf0;
+      }
+
+      .synergy-bar .text-slate-600,
+      .synergy-bar .text-slate-400 {
+        color: rgba(255, 250, 240, 0.64);
+      }
+
+      .synergy-bar .text-blue-600 {
+        color: #e39a79;
+      }
+
+      @media (max-width: 520px) {
+        .tech-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .synergy-bar {
+          padding: 1.1rem;
         }
       }
     `,

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, computed, inject, signal } from '@angular/core';
 import { LucideAngularModule, CheckCircle2, ArrowRight, ArrowUpRight } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
@@ -8,7 +8,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 @Component({
   selector: 'app-industries-section',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, RevealOnScrollDirective],
+  imports: [LucideAngularModule, RevealOnScrollDirective],
   template: `
     <section id="industries" class="section-block industries-section" aria-labelledby="industries-heading">
       <div class="site-container">
@@ -70,7 +70,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
             </ul>
 
             <div class="workflow-strip mt-7">
-              @for (node of activeIndustry().workflowPreview; track node; let last = $last) {
+              @for (node of activeIndustry().workflowPreview; track $index; let last = $last) {
                 <span class="wf-node">{{ node }}</span>
                 @if (!last) {
                   <lucide-icon [img]="arrowIcon" class="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />

@@ -1,4 +1,4 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   Component,
   EventEmitter,
@@ -15,7 +15,7 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
 @Component({
   selector: 'app-opening-sequence',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   template: `
     @if (visible()) {
       <div

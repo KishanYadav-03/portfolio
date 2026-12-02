@@ -32,9 +32,25 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal-ready {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 ::selection {
-  background: rgba(59, 102, 245, 0.18);
-  color: #0f172a;
+  background: rgba(201, 86, 56, 0.2);
+  color: #17231f;
 }
 
 :focus-visible {
@@ -71,6 +87,6 @@ textarea {
   border-radius: 9999px;
 
   &:hover {
-    background: rgba(59, 102, 245, 0.5);
+    background: rgba(201, 86, 56, 0.5);
   }
 }

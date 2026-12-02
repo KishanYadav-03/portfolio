@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule, ArrowUp } from 'lucide-angular';
@@ -8,7 +8,7 @@ import { MotionService } from '../../../core/services/motion.service';
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [LucideAngularModule],
   template: `
     <footer class="site-footer" role="contentinfo">
       <div class="footer-grid-bg" aria-hidden="true"></div>

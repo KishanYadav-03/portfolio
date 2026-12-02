@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, computed, inject, signal } from '@angular/core';
 import { LucideAngularModule, MapPin, Globe, Layers, Cpu } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
@@ -8,7 +8,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 @Component({
   selector: 'app-about-section',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, RevealOnScrollDirective],
+  imports: [LucideAngularModule, RevealOnScrollDirective],
   template: `
     <section id="about" class="section-block about-section" aria-labelledby="about-heading">
       <div class="site-container about-grid">

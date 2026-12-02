@@ -1,9 +1,14 @@
-import { CommonModule } from '@angular/common';
+
 import {
   Component,
+  ElementRef,
   HostListener,
+  Injector,
+  ViewChild,
+  afterNextRender,
   inject,
   signal,
+  DOCUMENT
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
@@ -22,7 +27,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 @Component({
   selector: 'app-video-gallery-section',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule, RevealOnScrollDirective],
+  imports: [RouterLink, LucideAngularModule, RevealOnScrollDirective],
   template: `
     <section id="videos" class="section-block video-section" aria-labelledby="videos-heading">
       <div class="site-container">
@@ -65,7 +70,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                   {{ item.duration }}
                 </span>
 
-                @if (item.videoUrl) {
+                @if (isSupportedVideoUrl(item.videoUrl)) {
                   <button
                     type="button"
                     class="play-trigger"
@@ -89,7 +94,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                 </p>
 
                 <div class="video-foot mt-4">
-                  @if (item.videoUrl) {
+                  @if (isSupportedVideoUrl(item.videoUrl)) {
                     <button
                       type="button"
                       class="btn-secondary text-xs py-2 px-3.5"
@@ -98,6 +103,8 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                       <lucide-icon [img]="playIcon" class="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Watch Walkthrough</span>
                     </button>
+                  } @else if (item.videoUrl) {
+                    <span class="unavailable-badge">Unsupported video link</span>
                   } @else {
                     <span class="unavailable-badge">
                       Video link pending configuration
@@ -123,21 +130,24 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       <!-- Accessible Lazy-Loaded Video Modal -->
       @if (activeVideo(); as video) {
         <div
+          #videoDialog
+          id="video-dialog"
           class="video-modal-backdrop"
           (click)="closeModal()"
           role="dialog"
           aria-modal="true"
-          [attr.aria-label]="video.title"
+          aria-labelledby="video-dialog-title"
         >
           <div class="video-modal-panel" (click)="$event.stopPropagation()">
             <div class="modal-head">
               <div>
                 <span class="font-mono-tech text-xs text-cyan-700">{{ video.category }}</span>
-                <h3 class="font-display text-lg font-semibold text-slate-900 m-0">
+                <h3 id="video-dialog-title" class="font-display text-lg font-semibold text-slate-900 m-0">
                   {{ video.title }}
                 </h3>
               </div>
               <button
+                #modalCloseButton
                 type="button"
                 class="modal-close"
                 (click)="closeModal()"
@@ -156,14 +166,17 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                 >
                   <source [src]="video.videoUrl" />
                 </video>
-              } @else {
+              } @else if (getSafeEmbedUrl(video.videoUrl!); as embedUrl) {
                 <iframe
-                  [src]="getSafeEmbedUrl(video.videoUrl!)"
+                  [src]="embedUrl"
                   [title]="video.title"
                   class="w-full h-full rounded-lg border-0"
                   allow="encrypted-media; picture-in-picture"
+                  referrerpolicy="strict-origin-when-cross-origin"
                   allowfullscreen
                 ></iframe>
+              } @else {
+                <p class="text-sm text-slate-600">This video link is not supported.</p>
               }
             </div>
           </div>
@@ -368,8 +381,13 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   ],
 })
 export class VideoGallerySectionComponent {
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   private readonly data = inject(PortfolioDataService);
   private readonly sanitizer = inject(DomSanitizer);
+  @ViewChild('videoDialog') private videoDialog?: ElementRef<HTMLElement>;
+  @ViewChild('modalCloseButton') private modalCloseButton?: ElementRef<HTMLButtonElement>;
+  private previousFocus: HTMLElement | null = null;
 
   readonly videos = this.data.videos;
   readonly playIcon = Play;
@@ -380,36 +398,152 @@ export class VideoGallerySectionComponent {
 
   readonly activeVideo = signal<VideoItem | null>(null);
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.activeVideo()) {
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (!this.activeVideo()) {
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
       this.closeModal();
+      return;
+    }
+
+    if (event.key !== 'Tab') {
+      return;
+    }
+
+    const dialog = this.videoDialog?.nativeElement;
+    if (!dialog) {
+      return;
+    }
+
+    const focusable = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), iframe, video[controls], a[href], [tabindex]:not([tabindex="-1"])'
+      )
+    );
+    if (focusable.length === 0) {
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const activeElement = this.document.activeElement;
+    if (!dialog.contains(activeElement)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   }
 
   openModal(video: VideoItem): void {
-    if (!video.videoUrl) {
+    if (!this.isSupportedVideoUrl(video.videoUrl)) {
       return;
     }
+    this.previousFocus =
+      this.document.activeElement instanceof HTMLElement
+        ? this.document.activeElement
+        : null;
     this.activeVideo.set(video);
+    afterNextRender(
+      () => {
+        if (this.activeVideo()) {
+          this.modalCloseButton?.nativeElement.focus();
+        }
+      },
+      { injector: this.injector }
+    );
   }
 
   closeModal(): void {
+    if (!this.activeVideo()) {
+      return;
+    }
     this.activeVideo.set(null);
+    this.previousFocus?.focus();
+    this.previousFocus = null;
   }
 
   isDirectMedia(url: string): boolean {
-    return /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
+    const parsed = this.parseUrl(url);
+    return Boolean(
+      parsed &&
+        this.isAllowedProtocol(parsed) &&
+        /\.(mp4|webm|ogg)$/i.test(parsed.pathname)
+    );
   }
 
-  getSafeEmbedUrl(url: string): SafeResourceUrl {
-    let embedUrl = url;
-    const ytMatch = url.match(
-      /(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/
-    );
-    if (ytMatch?.[1]) {
-      embedUrl = `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=0&rel=0`;
-    }
-    return this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl);
+  isSupportedVideoUrl(url?: string): boolean {
+    return Boolean(url && (this.isDirectMedia(url) || this.getEmbedUrl(url)));
   }
+
+  getSafeEmbedUrl(url: string): SafeResourceUrl | null {
+    const embedUrl = this.getEmbedUrl(url);
+    return embedUrl ? this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl) : null;
+  }
+
+  private getEmbedUrl(url: string): string | null {
+    const parsed = this.parseUrl(url);
+    if (!parsed || parsed.protocol !== 'https:') {
+      return null;
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    const youtubeHosts = new Set([
+      'youtube.com',
+      'www.youtube.com',
+      'm.youtube.com',
+      'youtu.be',
+      'youtube-nocookie.com',
+      'www.youtube-nocookie.com',
+    ]);
+    if (youtubeHosts.has(host)) {
+      const id =
+        host === 'youtu.be'
+          ? parsed.pathname.slice(1)
+          : parsed.pathname === '/watch'
+            ? parsed.searchParams.get('v')
+            : parsed.pathname.startsWith('/embed/')
+              ? parsed.pathname.slice('/embed/'.length)
+              : null;
+      return id && /^[A-Za-z0-9_-]{6,}$/.test(id)
+        ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=0&rel=0`
+        : null;
+    }
+
+    if (host === 'vimeo.com' || host === 'www.vimeo.com') {
+      const id = parsed.pathname.slice(1);
+      return /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : null;
+    }
+
+    if (host === 'player.vimeo.com') {
+      const match = parsed.pathname.match(/^\/video\/(\d+)$/);
+      return match ? `https://player.vimeo.com/video/${match[1]}` : null;
+    }
+
+    return null;
+  }
+
+  private parseUrl(url: string): URL | null {
+    try {
+      return new URL(url, this.document.baseURI);
+    } catch {
+      return null;
+    }
+  }
+
+  private isAllowedProtocol(url: URL): boolean {
+    return (
+      url.protocol === 'https:' ||
+      (url.protocol === 'http:' && url.origin === new URL(this.document.baseURI).origin)
+    );
+  }
+
 }

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LucideAngularModule, Trophy, X } from 'lucide-angular';
@@ -13,14 +13,13 @@ import { CustomCursorComponent } from './shared/components/custom-cursor/custom-
   selector: 'app-root',
   standalone: true,
   imports: [
-    CommonModule,
     RouterOutlet,
     LucideAngularModule,
     NavbarComponent,
     FooterComponent,
     OpeningSequenceComponent,
-    CustomCursorComponent,
-  ],
+    CustomCursorComponent
+],
   template: `
     <a href="#main-content" class="skip-link">Skip to main content</a>
 

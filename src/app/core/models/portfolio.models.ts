@@ -15,7 +15,6 @@ export interface Profile {
   monogram: string;
   title: string;
   alternativeTitle: string;
-  experience: string;
   location: string;
   workingModel: string;
   availabilityLabel: string;
@@ -144,9 +143,7 @@ export interface ContactConfig {
   linkedinUrl?: string;
   githubUrl?: string;
   whatsappUrl?: string;
-  whatsappNumber?: string;
   meetingUrl?: string;
-  formEndpointUrl?: string;
 }
 
 export interface SeoConfig {

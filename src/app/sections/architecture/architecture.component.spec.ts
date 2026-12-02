@@ -1,4 +1,5 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { GameStateService } from '../../core/services/game-state.service';
 import { ArchitectureSectionComponent } from './architecture.component';
 
 describe('ArchitectureSectionComponent', () => {
@@ -21,4 +22,18 @@ describe('ArchitectureSectionComponent', () => {
     component.selectNode('vectordb');
     expect(component.selectedNode().label).toBe('Vector Database');
   });
+
+  it('should complete the local signal simulation without a backend request', fakeAsync(() => {
+    const fixture = TestBed.createComponent(ArchitectureSectionComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.fireTestSignal();
+    expect(component.signalRunning()).toBeTrue();
+
+    tick(3000);
+    expect(component.signalRunning()).toBeFalse();
+    expect(TestBed.inject(GameStateService).unlockedBadgeIds()).toContain('signal_runner');
+    fixture.destroy();
+  }));
 });

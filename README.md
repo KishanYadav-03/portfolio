@@ -1,85 +1,58 @@
-# Kishan Kumar Yadav — AI & Full-Stack Engineer Portfolio
+# Kishan Kumar Yadav — Full-Stack & AI Engineering Portfolio
 
-An interactive, static-deployable Angular 19 portfolio built around a light tactile game aesthetic (**KY: Engineering Quest**), featuring a lazy-loaded Three.js 3D Neural Core with a playable orb-catcher mini-game, Lenis + GSAP scroll architecture, custom interactive SVG/CSS engineering visuals, dynamic project case studies, and an interactive system circuit lab.
+Static Angular portfolio featuring a lazy-loaded Three.js hero, CSS/SVG motion, interactive architecture demonstrations, and project case-study routes. Architecture and data-flow animations are local visual simulations; they do not call an AI service or backend.
 
----
+## Stack
 
-## Tech Stack
+- Angular 21 standalone components, signals, lazy routes, strict TypeScript
+- SCSS design tokens and Tailwind CSS v4
+- Three.js (lazy-loaded, with reduced-motion SVG fallback) and Lenis smooth scrolling
+- Lucide Angular; Space Grotesk, Inter, and JetBrains Mono
 
-- **Framework:** Angular 19 (Standalone Components, Signals, Lazy-Loaded Routes, Strict TypeScript)
-- **Styling:** Centralized SCSS design token system + Tailwind CSS v4
-- **3D & Motion:** Three.js (lazy-loaded with SVG/CSS fallback), GSAP + ScrollTrigger, Lenis smooth scroll, native CSS keyframes
-- **Icons:** Lucide Angular (`lucide-angular`)
-- **Typography:** Space Grotesk (display), Inter (body), JetBrains Mono (technical labels)
+## Develop, test, and build
 
----
-
-## Local Installation & Running
-
-### Prerequisites
-
-- Node.js (v20+ LTS or current environment Node v24)
-- npm 10+
-
-### Setup & Development Server
+Use Node.js 20.19+, 22.12+, or 24+ with npm 10+.
 
 ```bash
-npm install
+npm ci
 npm start
-```
-
-Open `http://localhost:4200/` in your browser.
-
-### Production Build
-
-```bash
+npm test -- --watch=false --browsers=ChromeHeadless
 npm run build
 ```
 
-Static production assets are emitted to `dist/portfolio-app/browser/`.
+The development server is available at `http://localhost:4200/`. Production files are emitted to `dist/portfolio-app/browser/`.
 
-### Automated Unit Tests
+## Content configuration
 
-```bash
-npm test -- --watch=false --browsers=ChromeHeadless
-```
+Portfolio content is maintained in `src/app/data/`:
 
----
+| Content | File |
+| --- | --- |
+| Profile, biography, and skills | `profile.data.ts` |
+| Services | `services.data.ts` |
+| Projects and case studies | `projects.data.ts` |
+| Technologies | `technologies.data.ts` |
+| Industries, process, and engagement models | `industries.data.ts` |
+| Contact channels, SEO, and feature flags | `site-config.data.ts` |
+| Optional videos | `videos.data.ts` |
 
-## Content & Configuration Management
+- Add an optimized portrait or project image under `src/assets/` and update its data URL. Missing project images fall back to an illustrative mockup.
+- Project benefit statements are potential outcomes, not measured results. Add performance metrics or claims only when you can verify them.
+- `videos.data.ts` starts empty; add real, approved video metadata and an allowed YouTube/Vimeo or same-origin media URL before wiring the optional gallery into the home page.
+- Contact email, phone, LinkedIn, WhatsApp, and meeting URL are unset by default. Configure only channels you intend to publish. Until an email recipient is set, email draft submission is disabled; the form can copy a completed enquiry summary, but does not send data to a server.
+- Verify all profile, availability, project-contribution, and service claims before publishing.
 
-All portfolio content is decoupled from presentation components inside `src/app/data/`. Update these files without touching UI components:
+## Search indexing
 
-| Content Area | File to Edit |
-| :--- | :--- |
-| Name, title, bio, photo URL, credibility strip, orbital skills | `src/app/data/profile.data.ts` |
-| Services catalog & capabilities | `src/app/data/services.data.ts` |
-| Featured projects & `/work/:slug` case studies | `src/app/data/projects.data.ts` |
-| Technology stack categories & connections | `src/app/data/technologies.data.ts` |
-| Industries, working process & engagement models | `src/app/data/industries.data.ts` |
-| Video gallery items & embed URLs | `src/app/data/videos.data.ts` |
-| Contact links, email recipient, SEO & feature flags | `src/app/data/site-config.data.ts` |
+Indexing is disabled by default with `noindex, nofollow` and `Disallow: /`. This is not access control: a public deployment remains publicly accessible. Before enabling search indexing, set a real `seo.canonicalUrl`, enable `seo.allowIndexing`, update the static robots tag in `src/index.html` and `public/robots.txt`, and create a sitemap using the production domain. No placeholder sitemap is included.
 
-### Replacing Screenshots, Profile Photo, Videos & Contact Details
+## Static deployment
 
-1. **Profile photo:** Place an optimized image (e.g., `src/assets/images/profile.webp`) and set `photoUrl: 'assets/images/profile.webp'` in `src/app/data/profile.data.ts`. Leaving `photoUrl` as `undefined` renders the monogram badge cleanly.
-2. **Project screenshots & thumbnails:** Place screenshots inside `src/assets/projects/` and set `thumbnail`, `screenshots`, `architectureDiagram`, `githubUrl`, `liveDemoUrl`, `videoUrl`, or `verifiedPerformanceMetrics` on the corresponding project in `src/app/data/projects.data.ts`. Unconfigured optional fields are automatically hidden.
-3. **Video walkthroughs:** Add YouTube unlisted links, permitted embed URLs, or MP4 links to `videoUrl` in `src/app/data/videos.data.ts`. Video players load lazily inside an accessible modal only when clicked.
-4. **Contact links & email:** Set `contact.email`, `linkedinUrl`, `githubUrl`, `whatsappUrl`, or `meetingUrl` in `src/app/data/site-config.data.ts`. Unset links remain hidden.
-5. **SEO & search indexing:**
-   - Controlled sharing is enabled by default (`seo.allowIndexing: false` in `src/app/data/site-config.data.ts`, `noindex, nofollow` in `src/index.html`, and `Disallow: /` in `public/robots.txt`).
-   - **Important:** `noindex` and `robots.txt` instruct search engines not to index the page, but **do not make a publicly hosted URL private**.
-   - When ready for public indexing, set `allowIndexing: true`, update `seo.canonicalUrl`, update `<meta name="robots" content="index, follow">` in `src/index.html`, and update `public/robots.txt` and `public/sitemap.xml`.
+Publish `dist/portfolio-app/browser/` and configure SPA fallback routing so direct requests to `/work/:slug` return `index.html`.
 
----
-
-## Static Hosting Deployment
-
-Deploy the contents of `dist/portfolio-app/browser/` to any static host with SPA fallback routing configured so `/work/:slug` resolves to `index.html`:
-
-- **Netlify:** Set build command `npm run build`, publish directory `dist/portfolio-app/browser`, and add a `_redirects` rule `/* /index.html 200` in `public/`.
-- **Vercel:** Select Angular preset, build command `npm run build`, output directory `dist/portfolio-app/browser` (SPA rewrites automatically handled or via `vercel.json`).
-- **Cloudflare Pages:** Build command `npm run build`, output directory `dist/portfolio-app/browser` (Cloudflare serves `index.html` fallback for non-asset routes automatically).
+- **Netlify:** Build `npm run build`; publish `dist/portfolio-app/browser`. Add `/* /index.html 200` to `public/_redirects`.
+- **Vercel:** Build `npm run build`; output `dist/portfolio-app/browser`; configure a rewrite to `/index.html` if required by the deployment preset.
+- **Cloudflare Pages:** Build `npm run build`; output `dist/portfolio-app/browser`; confirm non-asset routes fall back to `index.html`.
 - **Nginx:**
   ```nginx
   root /var/www/portfolio/browser;
@@ -88,11 +61,9 @@ Deploy the contents of `dist/portfolio-app/browser/` to any static host with SPA
   }
   ```
 
----
+## Latest verification
 
-## Testing & Verification Summary
-
-- **Production build (`ng build --configuration production`):** Passed with 0 errors and 0 warnings. Initial bundle size `367.02 kB` raw (`102.05 kB` estimated transfer), with Three.js, GSAP, ScrollTrigger, Lenis, Home page, and Case Study page cleanly code-split into lazy chunks.
-- **Unit tests (`ng test --watch=false --browsers=ChromeHeadless`):** 9 of 9 specs passed (`AppComponent`, `PortfolioDataService`, `GameStateService`, `ContactSectionComponent`, `ArchitectureSectionComponent`, `VideoGallerySectionComponent`).
-- **Headless Chrome visual & functional verification:** Verified across `1440x900`, `1280x800`, `768x1024`, `390x844`, and `360x780` viewports with zero console/runtime errors, zero horizontal overflow, verified `/work/ai-conversational-automation-platform` routing, architecture mode switching, RAG simulation output, and contact form validation.
-  *(Note: Interactive `chrome_devtools` MCP session connection was unavailable because local desktop Chrome remote debugging was not active; headless Chrome CDP verification was executed directly as a practical fallback.)*
+- Production build passed. Initial bundles: **384.30 kB raw / 105.78 kB estimated transfer**. Lazy Home route: **166.87 kB / 35.77 kB**; Three.js: **748.99 kB / 155.76 kB**.
+- Unit tests: **13/13 passed** in Chrome Headless.
+- Production-served browser QA: `1440×900`, `1280×800`, `768×1024`, `390×844`, and `360×780`; all 10 home sections rendered, with no horizontal overflow, broken images, console errors, page errors, or failed requests. Case-study and not-found routes, contact copy flow, architecture simulation, reduced-motion toggle, and mobile keyboard navigation were exercised.
+- `npm audit --omit=dev`: **0 vulnerabilities**. Full development dependency audit: **11 advisories (10 moderate, 1 high)** remain in the Angular CLI/npm transitive toolchain; see [PRODUCTION_READINESS_AUDIT.md](./PRODUCTION_READINESS_AUDIT.md).

@@ -13,7 +13,7 @@ export const SITE_CONFIG: SiteConfig = {
   brandMonogram: 'KY',
   tagline: 'Designed with intention. Engineered with precision.',
   footerNote:
-    'Built with Angular, TypeScript, Three.js & GSAP — deployable as a static application.',
+    'Built with Angular, TypeScript & Three.js — deployable as a static application.',
   enableOpeningSequence: true,
   enableCustomCursor: true,
   enableThreeHero: true,
@@ -31,9 +31,7 @@ export const SITE_CONFIG: SiteConfig = {
     phone: undefined,
     linkedinUrl: undefined, // e.g. 'https://linkedin.com/in/your-handle'
     githubUrl: 'https://github.com/KishanYadav-03',
-    whatsappUrl: 'https://wa.me/916392050022',
-    whatsappNumber: '+91 6392050022',
+    whatsappUrl: undefined,
     meetingUrl: undefined, // optional scheduling link
-    formEndpointUrl: undefined, // optional future backend / form API endpoint
   },
 };

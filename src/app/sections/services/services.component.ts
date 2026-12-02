@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, Output, inject, signal } from '@angular/core';
 import {
   LucideAngularModule,
@@ -19,7 +19,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 @Component({
   selector: 'app-services-section',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, RevealOnScrollDirective],
+  imports: [LucideAngularModule, RevealOnScrollDirective],
   template: `
     <section id="services" class="section-block services-section" aria-labelledby="services-heading">
       <div class="site-container">
@@ -33,10 +33,15 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
               Intelligence Meets <span class="text-accent-cobalt">Engineering.</span>
             </h2>
           </div>
-          <p class="text-lead max-w-xl m-0">
-            End-to-end engineering across conversational voice AI, grounded knowledge systems,
-            full-stack products, and reliable backend infrastructure.
-          </p>
+          <div class="max-w-xl">
+            <p class="text-lead m-0">
+              End-to-end engineering across conversational voice AI, grounded knowledge systems,
+              full-stack products, and reliable backend infrastructure.
+            </p>
+            <p class="font-mono-tech text-xs text-slate-500 mt-4 mb-0" role="note">
+              Service panels are illustrative simulations, not connected product demos.
+            </p>
+          </div>
         </div>
 
         <div class="services-bento mt-12">
@@ -118,17 +123,17 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                       <div class="api-row">
                         <span class="http-verb">POST</span>
                         <span class="api-path">/v1/agents/stream</span>
-                        <span class="api-status">200 OK</span>
+                        <span class="api-status">SAMPLE</span>
                       </div>
                       <div class="api-row">
                         <span class="http-verb verb-ws">WSS</span>
                         <span class="api-path">/ws/audio-socket</span>
-                        <span class="api-status">LIVE</span>
+                        <span class="api-status">SIMULATED</span>
                       </div>
                       <div class="api-row">
                         <span class="http-verb verb-db">SQL</span>
                         <span class="api-path">pgvector + redis cache</span>
-                        <span class="api-status">SYNC</span>
+                        <span class="api-status">EXAMPLE</span>
                       </div>
                     </div>
                   }
@@ -219,9 +224,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   styles: [
     `
       .services-section {
-        background: var(--color-surface);
-        border-top: 1px solid var(--color-border);
-        border-bottom: 1px solid var(--color-border);
+        background: var(--color-bg-primary);
       }
 
       .services-header {
@@ -241,20 +244,14 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .services-bento {
         display: grid;
         grid-template-columns: 1fr;
-        grid-auto-rows: 1fr;
-        gap: 1.5rem;
+        gap: 0;
         align-items: stretch;
       }
 
       @media (min-width: 768px) {
         .services-bento {
-          grid-template-columns: repeat(2, 1fr);
-        }
-      }
-
-      @media (min-width: 1180px) {
-        .services-bento {
-          grid-template-columns: repeat(3, 1fr);
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          column-gap: clamp(2rem, 5vw, 5rem);
         }
       }
 
@@ -262,20 +259,9 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         position: relative;
         display: flex;
         flex-direction: column;
-        height: 100%;
-        padding: 1.5rem;
-        border-radius: var(--radius-lg);
-        background: var(--color-card);
-        border: 1px solid var(--color-border);
-        box-shadow: var(--shadow-sm);
-        overflow: hidden;
-        transition: transform 240ms var(--ease-out-expo), box-shadow 240ms var(--ease-out-expo), border-color 240ms ease;
-
-        &:hover {
-          transform: translateY(-3px);
-          border-color: rgba(37, 99, 235, 0.22);
-          box-shadow: var(--shadow-md);
-        }
+        min-width: 0;
+        padding: 1.65rem 0 2rem;
+        border-top: 1px solid var(--color-border-medium);
       }
 
       .tile-body {
@@ -285,17 +271,25 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       }
 
       .tile-visual {
-        margin-bottom: 1.35rem;
-        padding: 0.95rem 1rem;
-        border-radius: 12px;
-        background: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);
-        border: 1px solid rgba(15, 23, 42, 0.06);
-        height: 138px;
+        margin-bottom: 0.9rem;
+        padding: 0.45rem 0;
+        background: transparent;
+        height: 100px;
         flex-shrink: 0;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         overflow: hidden;
+      }
+
+      @media (max-width: 520px) {
+        .service-tile {
+          padding-block: 1.4rem 1.7rem;
+        }
+
+        .tile-visual {
+          height: 82px;
+        }
       }
 
       .vis-voice { width: 100%; display: flex; flex-direction: column; gap: 0.7rem; }
@@ -304,7 +298,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         width: 4px;
         height: var(--h, 24px);
         border-radius: 9999px;
-        background: linear-gradient(180deg, #2563eb, #6d28d9);
+        background: linear-gradient(180deg, #d77858, #477a72);
         animation: waveBar 1.3s ease-in-out var(--d, 0ms) infinite;
       }
       .voice-convo { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: space-between; }
@@ -316,7 +310,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         border: 1px solid rgba(15, 23, 42, 0.08);
       }
       .convo-user { background: #ffffff; color: #475569; }
-      .convo-ai { background: #eff6ff; color: #1d4ed8; font-weight: 500; border-color: rgba(37, 99, 235, 0.16); }
+      .convo-ai { background: #f7ede3; color: #9f3f2a; font-weight: 500; border-color: rgba(201, 86, 56, 0.18); }
 
       .vis-rag { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
       .rag-doc, .rag-answer {
@@ -325,14 +319,14 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
       }
       .doc-line { height: 4px; border-radius: 9999px; background: #cbd5e1; display: block; }
-      .doc-line--cyan { background: #0891b2; opacity: 0.45; }
+      .doc-line--cyan { background: #477a72; opacity: 0.55; }
       .rag-vectors { display: grid; grid-template-columns: repeat(3, 8px); gap: 5px; }
-      .vec-dot { width: 8px; height: 8px; border-radius: 9999px; background: #6d28d9; opacity: 0.75; animation: pulseGlow 2.4s ease-in-out infinite; }
+      .vec-dot { width: 8px; height: 8px; border-radius: 9999px; background: #477a72; opacity: 0.82; animation: pulseGlow 2.4s ease-in-out infinite; }
       .rag-arrow { color: #94a3b8; font-family: var(--font-mono); font-weight: 600; font-size: 0.8rem; }
 
       .vis-fullstack { position: relative; width: 100%; height: 96px; }
       .browser-layer { position: absolute; border-radius: 10px; border: 1px solid rgba(15, 23, 42, 0.09); }
-      .browser-back { top: 0; left: 8%; right: 16%; bottom: 16px; background: rgba(37, 99, 235, 0.07); }
+      .browser-back { top: 0; left: 8%; right: 16%; bottom: 16px; background: rgba(201, 86, 56, 0.08); }
       .browser-front { top: 14px; left: 16%; right: 8%; bottom: 0; background: #ffffff; padding: 0.55rem 0.75rem; box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.08); }
       .browser-dots {
         display: flex; gap: 4px; margin-bottom: 0.45rem;
@@ -341,9 +335,9 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .browser-metrics { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 0.45rem; height: 42px; }
       .metric-block { border-radius: 6px; background: #f1f5f9; }
       .metric-chart {
-        border-radius: 6px; background: #eff6ff; display: flex; align-items: flex-end; gap: 4px; padding: 5px;
+        border-radius: 6px; background: #f7ede3; display: flex; align-items: flex-end; gap: 4px; padding: 5px;
         span {
-          flex: 1; border-radius: 2px; background: #2563eb;
+          flex: 1; border-radius: 2px; background: #c95638;
           &:nth-child(1) { height: 40%; opacity: 0.45; }
           &:nth-child(2) { height: 75%; opacity: 0.7; }
           &:nth-child(3) { height: 55%; opacity: 0.55; }
@@ -363,29 +357,29 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         font-weight: 500;
         color: #1e293b;
       }
-      .auto-node--accent { background: #eff6ff; border-color: rgba(37, 99, 235, 0.25); color: #1d4ed8; font-weight: 600; }
-      .auto-link { flex: 1; max-width: 42px; height: 1.5px; background: rgba(37, 99, 235, 0.35); }
+      .auto-node--accent { background: #f7ede3; border-color: rgba(201, 86, 56, 0.25); color: #9f3f2a; font-weight: 600; }
+      .auto-link { flex: 1; max-width: 42px; height: 1.5px; background: rgba(201, 86, 56, 0.5); }
 
       .vis-backend { width: 100%; display: flex; flex-direction: column; gap: 0.42rem; }
       .api-row {
         display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.32rem 0.6rem;
         border-radius: 7px; background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.07); font-family: var(--font-mono); font-size: 0.66rem;
       }
-      .http-verb { color: #0891b2; font-weight: 600; }
-      .verb-ws { color: #6d28d9; }
-      .verb-db { color: #2563eb; }
+      .http-verb { color: #477a72; font-weight: 600; }
+      .verb-ws { color: #9f3f2a; }
+      .verb-db { color: #c95638; }
       .api-path { color: #475569; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .api-status { color: #059669; font-weight: 600; }
 
       .vis-speech { width: 100%; display: flex; flex-direction: column; gap: 0.55rem; }
       .speaker-track { display: flex; align-items: center; gap: 0.65rem; }
       .speaker-tag { width: 48px; font-family: var(--font-mono); font-size: 0.65rem; font-weight: 600; }
-      .spk-a { color: #2563eb; }
-      .spk-b { color: #0891b2; }
+      .spk-a { color: #c95638; }
+      .spk-b { color: #477a72; }
       .track-segments { flex: 1; display: flex; align-items: center; height: 14px; border-radius: 6px; background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.08); padding-inline: 4px; }
       .seg { height: 6px; border-radius: 4px; }
-      .seg-a { background: #2563eb; }
-      .seg-b { background: #0891b2; }
+      .seg-a { background: #c95638; }
+      .seg-b { background: #477a72; }
       .speech-insights {
         display: flex; gap: 0.45rem; flex-wrap: wrap;
         span {
@@ -398,9 +392,13 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .tile-meta { display: flex; align-items: center; gap: 0.6rem; }
       .tile-icon {
         width: 30px; height: 30px; border-radius: 8px;
-        background: rgba(37, 99, 235, 0.08);
-        border: 1px solid rgba(37, 99, 235, 0.16);
-        color: #2563eb; display: grid; place-items: center;
+        background: rgba(201, 86, 56, 0.08);
+        border: 1px solid rgba(201, 86, 56, 0.16);
+        color: #c95638; display: grid; place-items: center;
+      }
+
+      .services-section .text-blue-600 {
+        color: #9f3f2a;
       }
 
       .cap-list {

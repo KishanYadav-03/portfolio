@@ -1,4 +1,4 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   Component,
@@ -17,7 +17,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 @Component({
   selector: 'app-process-section',
   standalone: true,
-  imports: [CommonModule, RevealOnScrollDirective],
+  imports: [RevealOnScrollDirective],
   template: `
     <section
       #processRoot
@@ -138,13 +138,13 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .roadmap-line-fill {
         width: 100%;
         height: var(--progress, 100%);
-        background: linear-gradient(180deg, #2563eb, #6d28d9);
+        background: linear-gradient(180deg, #c95638, #477a72);
         transition: width 360ms var(--ease-out-expo), height 360ms var(--ease-out-expo);
 
         @media (min-width: 1024px) {
           height: 100%;
           width: var(--progress, 100%);
-          background: linear-gradient(90deg, #2563eb, #6d28d9);
+          background: linear-gradient(90deg, #c95638, #477a72);
         }
       }
 
@@ -182,8 +182,8 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         height: 40px;
         border-radius: 9999px;
         background: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.14);
-        box-shadow: var(--shadow-sm);
+        border: 1px solid rgba(23, 35, 31, 0.16);
+        box-shadow: none;
         display: grid;
         place-items: center;
         flex-shrink: 0;
@@ -208,37 +208,35 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         flex: 1;
         display: flex;
         flex-direction: column;
-        padding: 1.2rem;
-        border-radius: var(--radius-md);
-        background: rgba(255, 255, 255, 0.75);
-        border: 1px solid var(--color-border);
+        padding: 1.2rem 0.5rem 1.2rem 0;
+        border-radius: 0;
+        background: transparent;
+        border: 0;
+        border-top: 1px solid var(--color-border-medium);
         width: 100%;
         transition: transform 180ms var(--ease-out-expo), background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
       }
 
       .stage-node--lit {
         .stage-marker {
-          background: #eff6ff;
-          border-color: rgba(37, 99, 235, 0.35);
-          .stage-num { color: #1d4ed8; }
+          background: rgba(201, 86, 56, 0.1);
+          border-color: rgba(201, 86, 56, 0.42);
+          .stage-num { color: #9f3f2a; }
         }
         .stage-content {
-          background: #ffffff;
-          box-shadow: var(--shadow-sm);
+          border-top-color: var(--color-accent-primary);
         }
       }
 
       .stage-node--current {
         .stage-marker {
-          background: #2563eb;
-          border-color: #2563eb;
+          background: var(--color-accent-primary);
+          border-color: var(--color-accent-primary);
           transform: translateY(-2px) scale(1.06);
-          box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.4);
+          box-shadow: 0 8px 18px -4px rgba(201, 86, 56, 0.35);
         }
         .stage-content {
-          background: #ffffff;
-          border-color: rgba(37, 99, 235, 0.35);
-          box-shadow: var(--shadow-md);
+          border-top-color: var(--color-accent-primary);
         }
       }
 
@@ -247,13 +245,13 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         margin-top: auto;
         align-self: flex-start;
         padding: 0.24rem 0.58rem;
-        border-radius: 6px;
-        background: var(--color-surface);
-        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 2px;
+        background: rgba(201, 86, 56, 0.07);
+        border: 0;
         font-family: var(--font-mono);
         font-size: 0.65rem;
         font-weight: 500;
-        color: #334155;
+        color: #9f3f2a;
       }
     `,
   ],

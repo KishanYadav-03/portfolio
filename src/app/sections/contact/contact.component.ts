@@ -1,5 +1,13 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges, SimpleChanges, inject, signal } from '@angular/core';
+
+import {
+  Component,
+  Input,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   LucideAngularModule,
@@ -21,12 +29,11 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
   selector: 'app-contact-section',
   standalone: true,
   imports: [
-    CommonModule,
     ReactiveFormsModule,
     LucideAngularModule,
     RevealOnScrollDirective,
-    MagneticDirective,
-  ],
+    MagneticDirective
+],
   template: `
     <section id="contact" class="section-block contact-section" aria-labelledby="contact-heading">
       <div class="contact-glow" aria-hidden="true"></div>
@@ -50,8 +57,15 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
           <div class="info-notice mt-7">
             <lucide-icon [img]="infoIcon" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5" aria-hidden="true" />
             <p class="m-0 text-sm text-slate-600 leading-relaxed">
-              Submitting generates a prefilled email draft in your default mail client, or message
-              directly on WhatsApp for quick discussion.
+              @if (contact.email && contact.whatsappUrl) {
+                Generate a prefilled email draft or message directly on WhatsApp for a quick discussion.
+              } @else if (contact.email) {
+                Generate a prefilled email draft in your default mail client. Review and send it there.
+              } @else if (contact.whatsappUrl) {
+                Message directly on WhatsApp, or copy your completed enquiry summary below.
+              } @else {
+                Email and WhatsApp are not configured. Copy your completed enquiry summary below to send it yourself.
+              }
             </p>
           </div>
 
@@ -112,7 +126,7 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
                         d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35Z"
                       />
                     </svg>
-                    <span>WhatsApp{{ contact.whatsappNumber ? ' • ' + contact.whatsappNumber : '' }}</span>
+                    <span>WhatsApp{{ contact.phone ? ' • ' + contact.phone : '' }}</span>
                   </a>
                 }
                 @if (contact.meetingUrl) {
@@ -151,10 +165,12 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
                   placeholder="Alex Mercer"
                   autocomplete="name"
                   class="field-input"
+                  required
                   [attr.aria-invalid]="isInvalid('fullName')"
+                  [attr.aria-describedby]="isInvalid('fullName') ? 'fullName-error' : null"
                 />
                 @if (isInvalid('fullName')) {
-                  <span class="field-error" role="alert">Please enter your full name.</span>
+                  <span id="fullName-error" class="field-error" role="alert">Please enter your full name.</span>
                 }
               </div>
 
@@ -167,10 +183,12 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
                   placeholder="alex@company.com"
                   autocomplete="email"
                   class="field-input"
+                  required
                   [attr.aria-invalid]="isInvalid('workEmail')"
+                  [attr.aria-describedby]="isInvalid('workEmail') ? 'workEmail-error' : null"
                 />
                 @if (isInvalid('workEmail')) {
-                  <span class="field-error" role="alert">Please enter a valid work email.</span>
+                  <span id="workEmail-error" class="field-error" role="alert">Please enter a valid work email.</span>
                 }
               </div>
             </div>
@@ -226,19 +244,34 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
                 formControlName="description"
                 placeholder="Share your goals, key integrations, or workflow challenges..."
                 class="field-input field-textarea"
+                required
                 [attr.aria-invalid]="isInvalid('description')"
+                [attr.aria-describedby]="isInvalid('description') ? 'description-error' : null"
               ></textarea>
               @if (isInvalid('description')) {
-                <span class="field-error" role="alert">
+                <span id="description-error" class="field-error" role="alert">
                   Please provide at least 15 characters describing your project.
                 </span>
               }
             </div>
 
+            @if (!contact.email) {
+              <p id="email-config-note" class="email-config-note" role="note">
+                Email delivery is not configured. Copy the completed summary below and send it
+                from your email app.
+              </p>
+            }
+
             <div class="form-actions">
-              <button type="submit" appMagnetic class="btn-primary">
+              <button
+                type="submit"
+                appMagnetic
+                class="btn-primary"
+                [disabled]="!contact.email"
+                [attr.aria-describedby]="!contact.email ? 'email-config-note' : null"
+              >
                 <lucide-icon [img]="sendIcon" class="w-4 h-4" aria-hidden="true" />
-                <span>Open Prefilled Email</span>
+                <span>{{ contact.email ? 'Open Prefilled Email' : 'Email Recipient Not Configured' }}</span>
               </button>
 
               <button
@@ -278,10 +311,10 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
         bottom: -160px;
         left: 50%;
         transform: translateX(-50%);
-        width: 780px;
+        width: min(780px, 100%);
         height: 420px;
         border-radius: 9999px;
-        background: radial-gradient(circle, rgba(59, 102, 245, 0.09), rgba(124, 58, 237, 0.05), transparent 70%);
+        background: radial-gradient(circle, rgba(201, 86, 56, 0.12), rgba(71, 122, 114, 0.07), transparent 70%);
         filter: blur(80px);
         pointer-events: none;
       }
@@ -307,9 +340,9 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
         align-items: flex-start;
         gap: 0.75rem;
         padding: 1rem 1.15rem;
-        border-radius: 12px;
-        background: rgba(37, 99, 235, 0.05);
-        border: 1px solid rgba(37, 99, 235, 0.14);
+        border-radius: 4px;
+        background: rgba(201, 86, 56, 0.055);
+        border-left: 2px solid rgba(201, 86, 56, 0.42);
       }
 
       .channels-list {
@@ -324,7 +357,7 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
         gap: 0.55rem;
         padding: 0.58rem 1rem;
         border-radius: 9999px;
-        background: #ffffff;
+        background: var(--color-surface-elevated);
         border: 1px solid var(--color-border);
         box-shadow: var(--shadow-sm);
         font-size: 0.85rem;
@@ -335,15 +368,15 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
 
         &:hover {
           transform: translateY(-1px);
-          border-color: rgba(37, 99, 235, 0.3);
+          border-color: rgba(201, 86, 56, 0.4);
           box-shadow: var(--shadow-md);
         }
       }
 
       .contact-form-card {
         padding: clamp(1.5rem, 3.2vw, 2.5rem);
-        border-radius: var(--radius-xl);
-        background: #ffffff;
+        border-radius: 5px;
+        background: var(--color-surface-elevated);
         border: 1px solid var(--color-border);
         box-shadow: var(--shadow-lg);
       }
@@ -385,8 +418,8 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
         width: 100%;
         padding: 0.74rem 0.92rem;
         border-radius: 10px;
-        background: #f8fafc;
-        border: 1px solid rgba(15, 23, 42, 0.14);
+        background: #f3f0e8;
+        border: 1px solid rgba(23, 35, 31, 0.15);
         font-size: 0.92rem;
         color: var(--color-text-primary);
         transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
@@ -399,7 +432,7 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
           outline: none;
           background: #ffffff;
           border-color: var(--color-accent-primary);
-          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+          box-shadow: 0 0 0 3px rgba(201, 86, 56, 0.14);
         }
 
         option {
@@ -428,15 +461,25 @@ import { MagneticDirective } from '../../shared/directives/magnetic.directive';
       .status-banner {
         padding: 0.8rem 1rem;
         border-radius: var(--radius-sm);
-        background: rgba(59, 102, 245, 0.08);
-        border: 1px solid rgba(59, 102, 245, 0.25);
+        background: rgba(201, 86, 56, 0.08);
+        border: 1px solid rgba(201, 86, 56, 0.25);
         font-size: 0.84rem;
-        color: #1e40af;
+        color: #9f3f2a;
+      }
+
+      .email-config-note {
+        margin: 0;
+        padding: 0.8rem 1rem;
+        border-left: 2px solid var(--color-accent-secondary);
+        background: rgba(130, 170, 160, 0.12);
+        color: var(--color-text-secondary);
+        font-size: 0.84rem;
+        line-height: 1.5;
       }
     `,
   ],
 })
-export class ContactSectionComponent implements OnChanges {
+export class ContactSectionComponent implements OnChanges, OnDestroy {
   @Input() preselectedProjectType?: string;
 
   private readonly fb = inject(FormBuilder);
@@ -493,6 +536,8 @@ export class ContactSectionComponent implements OnChanges {
   readonly submitted = signal(false);
   readonly copied = signal(false);
   readonly statusMessage = signal('');
+  private copyTimer: number | null = null;
+  private destroyed = false;
 
   ngOnChanges(changes: SimpleChanges): void {
     const pre = changes['preselectedProjectType']?.currentValue as string | undefined;
@@ -547,14 +592,17 @@ export class ContactSectionComponent implements OnChanges {
     return ctrl.invalid && (ctrl.touched || this.submitted());
   }
 
-  buildMailtoUrl(): string {
+  buildMailtoUrl(): string | null {
+    if (!this.contact.email) {
+      return null;
+    }
+
     const v = this.enquiryForm.getRawValue();
     const subject = encodeURIComponent(
       `Project Enquiry: ${v.projectType} — ${v.fullName}`
     );
     const body = encodeURIComponent(this.formatSummaryText());
-    const recipient = this.contact.email ?? '';
-    return `mailto:${recipient}?subject=${subject}&body=${body}`;
+    return `mailto:${this.contact.email}?subject=${subject}&body=${body}`;
   }
 
   formatSummaryText(): string {
@@ -581,18 +629,18 @@ export class ContactSectionComponent implements OnChanges {
       return;
     }
 
-    this.game.unlockBadge('quest_ready');
     const mailtoUrl = this.buildMailtoUrl();
-    if (!this.contact.email) {
+    if (!mailtoUrl) {
       this.statusMessage.set(
-        'Direct recipient email is not configured yet in site-config.data.ts — opening email composer with prefilled draft, or use "Copy Enquiry Summary".'
+        'Email delivery is not configured. Copy the completed summary and send it from your email app.'
       );
-    } else {
-      this.statusMessage.set(
-        'Opening your email application with your prefilled enquiry draft. Please review and send from your mail client.'
-      );
+      return;
     }
 
+    this.game.unlockBadge('quest_ready');
+    this.statusMessage.set(
+      'Opening your email application with a prefilled draft. Review and send it from your mail client.'
+    );
     if (typeof window !== 'undefined') {
       window.location.href = mailtoUrl;
     }
@@ -611,12 +659,36 @@ export class ContactSectionComponent implements OnChanges {
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(text);
+        if (this.destroyed) {
+          return;
+        }
         this.copied.set(true);
         this.statusMessage.set('Enquiry summary copied to clipboard.');
-        window.setTimeout(() => this.copied.set(false), 2600);
+        if (this.copyTimer !== null) {
+          window.clearTimeout(this.copyTimer);
+        }
+        this.copyTimer = window.setTimeout(() => {
+          this.copied.set(false);
+          this.copyTimer = null;
+        }, 2600);
+      } else {
+        this.statusMessage.set(
+          'Clipboard access is unavailable. Copy the enquiry details manually from the form.'
+        );
       }
     } catch {
-      this.statusMessage.set('Clipboard access was unavailable — please use the email button.');
+      if (!this.destroyed) {
+        this.statusMessage.set(
+          'Clipboard access was unavailable. Copy the enquiry details manually from the form.'
+        );
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    if (this.copyTimer !== null) {
+      window.clearTimeout(this.copyTimer);
     }
   }
 }

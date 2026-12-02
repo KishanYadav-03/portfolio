@@ -83,10 +83,7 @@
 }
 
 .text-gradient {
-  background: var(--gradient-accent);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-accent-primary);
 }
 
 .text-accent-cobalt {

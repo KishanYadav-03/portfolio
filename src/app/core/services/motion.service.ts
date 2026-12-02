@@ -1,5 +1,5 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Injectable, NgZone, OnDestroy, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Injectable, NgZone, OnDestroy, PLATFORM_ID, inject, signal, DOCUMENT } from '@angular/core';
 import type Lenis from 'lenis';
 
 @Injectable({ providedIn: 'root' })
@@ -19,7 +19,6 @@ export class MotionService implements OnDestroy {
   private mediaQuery: MediaQueryList | null = null;
   private scrollListener: (() => void) | null = null;
   private initialized = false;
-  private scrollTriggerKillAll: (() => void) | null = null;
 
   constructor() {
     if (this.isBrowser) {
@@ -50,16 +49,10 @@ export class MotionService implements OnDestroy {
     }
 
     try {
-      const [{ default: LenisCtor }, { gsap }, { ScrollTrigger }] = await Promise.all([
-        import('lenis'),
-        import('gsap'),
-        import('gsap/ScrollTrigger'),
-      ]);
-
-      gsap.registerPlugin(ScrollTrigger);
-      this.scrollTriggerKillAll = () => {
-        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-      };
+      const { default: LenisCtor } = await import('lenis');
+      if (this.prefersReducedMotion()) {
+        return;
+      }
 
       this.ngZone.runOutsideAngular(() => {
         this.lenis = new LenisCtor({
@@ -70,7 +63,6 @@ export class MotionService implements OnDestroy {
         });
 
         this.lenis.on('scroll', () => {
-          ScrollTrigger.update();
           this.updateScrollProgress();
         });
 
@@ -80,8 +72,8 @@ export class MotionService implements OnDestroy {
         };
         this.rafId = window.requestAnimationFrame(tick);
       });
-    } catch {
-      // Fall back cleanly to native scroll if async module load fails
+    } catch (error) {
+      console.warn('Lenis could not initialize; using native scrolling.', error);
     }
   }
 
@@ -157,6 +149,5 @@ export class MotionService implements OnDestroy {
       window.removeEventListener('scroll', this.scrollListener);
     }
     this.mediaQuery?.removeEventListener('change', this.onReducedMotionChange);
-    this.scrollTriggerKillAll?.();
   }
 }

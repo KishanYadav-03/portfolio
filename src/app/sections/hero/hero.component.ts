@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { LucideAngularModule, ArrowRight, ArrowDown, Crosshair, RotateCcw } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
@@ -20,12 +20,11 @@ interface SignalOrb {
   selector: 'app-hero-section',
   standalone: true,
   imports: [
-    CommonModule,
     LucideAngularModule,
     NeuralCoreCanvasComponent,
     MagneticDirective,
-    RevealOnScrollDirective,
-  ],
+    RevealOnScrollDirective
+],
   template: `
     <section id="home" class="hero-section" aria-label="Introduction">
       <div class="hero-ambient" aria-hidden="true">
@@ -251,6 +250,7 @@ interface SignalOrb {
         display: flex;
         flex-direction: column;
         gap: 0.08em;
+        font-size: clamp(3rem, 4vw, 4rem);
       }
 
       .hero-line {
@@ -290,22 +290,37 @@ interface SignalOrb {
 
       .hero-visual {
         position: relative;
+        isolation: isolate;
+      }
+
+      .hero-visual::before {
+        content: '';
+        position: absolute;
+        z-index: 0;
+        inset: -1.5rem calc(var(--container-px) * -1) -1.5rem -1.5rem;
+        border-radius: 28px 0 0 28px;
+        background:
+          radial-gradient(ellipse at 68% 46%, rgba(201, 86, 56, 0.18), transparent 42%),
+          radial-gradient(ellipse at 48% 58%, rgba(54, 105, 109, 0.25), transparent 48%),
+          #101a20;
+        box-shadow: inset 1px 0 rgba(255, 255, 255, 0.08);
       }
 
       .visual-stage {
         position: relative;
+        z-index: 1;
         width: 100%;
-        height: clamp(340px, 40vw, 500px);
+        height: clamp(420px, 43vw, 570px);
         display: grid;
         place-items: center;
       }
 
       .stage-reticle {
         position: absolute;
-        width: min(390px, 82%);
+        width: min(440px, 84%);
         aspect-ratio: 1;
         border-radius: 9999px;
-        border: 1px dashed rgba(37, 99, 235, 0.22);
+        border: 1px dashed rgba(224, 169, 126, 0.28);
         pointer-events: none;
       }
 
@@ -320,9 +335,9 @@ interface SignalOrb {
         justify-content: space-between;
         padding: 0.45rem 0.75rem;
         border-radius: var(--radius-full);
-        background: rgba(255, 255, 255, 0.78);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(15, 23, 42, 0.08);
+        background: rgba(14, 25, 30, 0.76);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
       }
 
       .hud-label {
@@ -334,33 +349,33 @@ interface SignalOrb {
         font-weight: 600;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--color-text-secondary);
+        color: rgba(255, 250, 239, 0.72);
       }
 
       .score-chip {
         padding: 0.16rem 0.55rem;
         border-radius: var(--radius-full);
-        background: rgba(37, 99, 235, 0.1);
+        background: rgba(201, 86, 56, 0.17);
         font-family: var(--font-mono);
         font-size: 0.68rem;
         font-weight: 600;
-        color: #1d4ed8;
+        color: #f0ad8e;
       }
 
       .reset-orb-btn {
         width: 24px;
         height: 24px;
         border-radius: 9999px;
-        background: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.14);
+        background: #18262b;
+        border: 1px solid rgba(255, 255, 255, 0.2);
         display: grid;
         place-items: center;
         cursor: pointer;
-        color: #334155;
+        color: rgba(255, 250, 239, 0.8);
 
         &:hover {
-          border-color: #2563eb;
-          color: #2563eb;
+          border-color: #d77858;
+          color: #f0ad8e;
         }
       }
 
@@ -373,24 +388,19 @@ interface SignalOrb {
         gap: 0.35rem;
         padding: 0.34rem 0.7rem;
         border-radius: 9999px;
-        background: #ffffff;
-        border: 1.5px solid rgba(37, 99, 235, 0.45);
-        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.18);
+        background: rgba(20, 34, 39, 0.94);
+        border: 1px solid rgba(238, 191, 159, 0.62);
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.3);
         font-family: var(--font-mono);
         font-size: 0.68rem;
         font-weight: 700;
-        color: #0f172a;
+        color: #fff8ed;
         cursor: pointer;
         transition: transform 150ms ease, box-shadow 150ms ease;
 
-        &[data-tone='amber'] { border-color: rgba(217, 119, 6, 0.55); background: #fffbeb; }
-        &[data-tone='emerald'] { border-color: rgba(5, 150, 105, 0.55); background: #ecfdf5; }
-        &[data-tone='violet'] { border-color: rgba(109, 40, 217, 0.5); background: #f5f3ff; }
-        &[data-tone='cyan'] { border-color: rgba(8, 145, 178, 0.5); background: #ecfeff; }
-
         &:hover {
           transform: translate(-50%, -50%) scale(1.1);
-          box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+          box-shadow: 0 10px 28px rgba(201, 86, 56, 0.28);
         }
       }
 
@@ -398,7 +408,7 @@ interface SignalOrb {
         width: 7px;
         height: 7px;
         border-radius: 9999px;
-        background: #2563eb;
+        background: #e58b65;
         animation: pulseGlow 1.4s ease-in-out infinite;
       }
 
@@ -410,12 +420,12 @@ interface SignalOrb {
         z-index: 7;
         padding: 0.24rem 0.72rem;
         border-radius: 9999px;
-        background: #059669;
+        background: #477a72;
         color: #ffffff;
         font-family: var(--font-mono);
         font-size: 0.68rem;
         font-weight: 600;
-        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+        box-shadow: 0 6px 16px rgba(71, 122, 114, 0.3);
       }
 
       .tech-tag {
@@ -423,13 +433,11 @@ interface SignalOrb {
         font-family: var(--font-mono);
         font-size: 0.66rem;
         font-weight: 500;
-        color: var(--color-text-muted);
+        color: rgba(255, 250, 239, 0.68);
         pointer-events: none;
         white-space: nowrap;
-        padding: 0.2rem 0.55rem;
-        border-radius: var(--radius-full);
-        background: rgba(255, 255, 255, 0.72);
-        border: 1px solid rgba(15, 23, 42, 0.06);
+        padding: 0.2rem 0;
+        border-bottom: 1px solid rgba(255, 250, 239, 0.22);
       }
 
       .tag-top-left { top: 16%; left: 0; }
@@ -466,8 +474,7 @@ interface SignalOrb {
         z-index: 2;
         border-top: 1px solid var(--color-border-subtle);
         border-bottom: 1px solid var(--color-border-subtle);
-        background: rgba(255, 255, 255, 0.72);
-        backdrop-filter: blur(10px);
+        background: var(--color-bg-primary);
       }
 
       .credibility-row {
@@ -521,6 +528,90 @@ interface SignalOrb {
         margin-top: 0.2rem;
         font-size: 0.84rem;
         color: var(--color-text-secondary);
+      }
+
+      @media (max-width: 1023px) {
+        .ambient-wash {
+          right: 0;
+        }
+
+        .hero-visual::before {
+          inset: 0 calc(var(--container-px) * -1);
+          border-radius: 22px;
+        }
+
+        .visual-stage {
+          height: clamp(300px, 86vw, 390px);
+        }
+      }
+
+      @media (max-width: 640px) {
+        .hero-grid {
+          gap: 1.75rem;
+          padding-block: 1rem 1.5rem;
+        }
+
+        .hero-title {
+          font-size: clamp(2.25rem, 10.4vw, 3rem);
+          line-height: 0.98;
+          margin-block: 1rem;
+        }
+
+        .hero-copy {
+          margin-bottom: 1.35rem;
+          font-size: 0.96rem;
+          line-height: 1.55;
+        }
+
+        .hero-ctas {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.55rem;
+        }
+
+        .hero-ctas .btn-primary,
+        .hero-ctas .btn-secondary {
+          width: 100%;
+          min-height: 48px;
+          padding: 0.65rem 0.75rem;
+          font-size: 0.78rem;
+        }
+
+        .hero-meta-bar {
+          margin-top: 1.35rem;
+          font-size: 0.68rem;
+        }
+
+        .visual-stage {
+          height: 320px;
+        }
+
+        .stage-hud {
+          padding-inline: 0.6rem;
+        }
+
+        .tech-tag {
+          font-size: 0.58rem;
+        }
+
+        .tag-top-left { left: 0.2rem; }
+        .tag-top-right { right: 0.2rem; }
+        .tag-bottom-left { left: 0.2rem; }
+        .tag-bottom-right { right: 0.2rem; }
+      }
+
+      @media (max-width: 359px) {
+        .hero-ctas {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hero-line,
+        .orb-ping,
+        .scroll-cue-icon {
+          animation: none;
+        }
       }
     `,
   ],

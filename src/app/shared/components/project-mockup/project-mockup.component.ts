@@ -1,19 +1,20 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+
+import { Component, Input, signal } from '@angular/core';
 import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
 
 @Component({
   selector: 'app-project-mockup',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   template: `
     <div class="mockup-stage">
-      @if (thumbnailUrl) {
+      @if (thumbnailUrl && !thumbnailFailed()) {
         <img
           [src]="thumbnailUrl"
           [alt]="projectTitle + ' interface preview'"
           class="w-full h-full object-cover rounded-[16px]"
           loading="lazy"
+          (error)="onThumbnailError()"
         />
       } @else {
         <div class="studio-window">
@@ -37,10 +38,10 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                   <div class="platform-main">
                     <div class="wave-panel">
                       <div class="flex items-center justify-between text-[10px] font-mono-tech text-blue-700 font-medium">
-                        <span>LIVE VOICE STREAM • ASTERISK + DEEPGRAM</span>
+                        <span>SIMULATED VOICE FLOW • ASTERISK + DEEPGRAM</span>
                         <span class="inline-flex items-center gap-1.5 text-emerald-700">
                           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                          ACTIVE
+                          DEMO
                         </span>
                       </div>
                       <div class="mini-waves" aria-hidden="true">
@@ -123,7 +124,7 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                     </div>
                     <div class="score-box">
                       <span class="label">Resolution</span>
-                      <span class="val">Verified</span>
+                      <span class="val">Example</span>
                     </div>
                     <div class="score-box">
                       <span class="label">Deliverable</span>
@@ -167,17 +168,26 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
       .mockup-stage {
         position: relative;
         width: 100%;
-        padding: 0.75rem;
-        border-radius: 20px;
-        background: radial-gradient(120% 100% at 15% 0%, rgba(37, 99, 235, 0.06) 0%, rgba(241, 245, 249, 0.85) 100%);
-        border: 1px solid rgba(15, 23, 42, 0.07);
+        padding: clamp(0.65rem, 1.6vw, 1.1rem);
+        border-radius: 4px;
+        background:
+          radial-gradient(ellipse at 70% 5%, rgba(201, 86, 56, 0.2), transparent 42%),
+          #17231f;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 24px 60px rgba(23, 35, 31, 0.18);
+        transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 450ms ease;
+      }
+
+      .mockup-stage:hover {
+        transform: perspective(1200px) rotateY(-1deg) translateY(-3px);
+        box-shadow: 0 30px 70px rgba(23, 35, 31, 0.22);
       }
 
       .studio-window {
-        border-radius: 14px;
-        background: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.09);
-        box-shadow: 0 22px 44px -16px rgba(15, 23, 42, 0.14);
+        border-radius: 3px;
+        background: #f9f7f0;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.36);
         overflow: hidden;
       }
 
@@ -187,8 +197,8 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
         justify-content: space-between;
         gap: 0.75rem;
         padding: 0.6rem 0.95rem;
-        background: #f8fafc;
-        border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+        background: #edeae2;
+        border-bottom: 1px solid rgba(23, 35, 31, 0.08);
       }
 
       .chrome-dots {
@@ -207,11 +217,11 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
         font-size: 0.64rem;
         font-weight: 500;
         letter-spacing: 0.04em;
-        color: #475569;
+        color: #53615b;
         padding: 0.15rem 0.5rem;
         border-radius: 9999px;
-        background: #ffffff;
-        border: 1px solid rgba(15, 23, 42, 0.09);
+        background: rgba(255, 253, 248, 0.76);
+        border: 1px solid rgba(23, 35, 31, 0.1);
       }
 
       .chrome-body {
@@ -478,6 +488,22 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
 export class ProjectMockupComponent {
   @Input({ required: true }) variant!: ProjectVisualVariant;
   @Input({ required: true }) projectTitle!: string;
-  @Input() previewBadge = 'Illustrative Interface Preview';
-  @Input() thumbnailUrl?: string;
+  @Input() previewBadge = 'Illustrative Preview • Simulated Data';
+  readonly thumbnailFailed = signal(false);
+
+  private currentThumbnailUrl?: string;
+
+  @Input()
+  set thumbnailUrl(value: string | undefined) {
+    this.currentThumbnailUrl = value;
+    this.thumbnailFailed.set(false);
+  }
+
+  get thumbnailUrl(): string | undefined {
+    return this.currentThumbnailUrl;
+  }
+
+  onThumbnailError(): void {
+    this.thumbnailFailed.set(true);
+  }
 }

@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, OnDestroy, computed, signal } from '@angular/core';
 
 export interface GameBadge {
   id: string;
@@ -17,13 +17,13 @@ const BADGE_CATALOG: Record<string, GameBadge> = {
   orb_hunter: {
     id: 'orb_hunter',
     title: 'Neural Pilot',
-    description: 'Caught 3+ live AI Signal Orbs in the Hero mini-game.',
+    description: 'Caught 3+ floating signal orbs in the Hero mini-game.',
     xpReward: 120,
   },
   signal_runner: {
     id: 'signal_runner',
     title: 'Circuit Master',
-    description: 'Fired a live test signal through the Architecture Circuit Lab.',
+    description: 'Ran the simulated signal through the Architecture Circuit Lab.',
     xpReward: 100,
   },
   mission_explorer: {
@@ -47,7 +47,7 @@ const BADGE_CATALOG: Record<string, GameBadge> = {
 };
 
 @Injectable({ providedIn: 'root' })
-export class GameStateService {
+export class GameStateService implements OnDestroy {
   readonly xp = signal(50);
   readonly heroScore = signal(0);
   readonly unlockedBadgeIds = signal<string[]>(['spawned']);
@@ -107,6 +107,17 @@ export class GameStateService {
   }
 
   dismissToast(): void {
+    if (this.toastTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
     this.latestToast.set(null);
+  }
+
+  ngOnDestroy(): void {
+    if (this.toastTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
   }
 }

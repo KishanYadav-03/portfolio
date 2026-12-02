@@ -1,13 +1,20 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   Component,
+  DOCUMENT,
+  DestroyRef,
+  ElementRef,
   HostListener,
+  Injector,
   OnInit,
   PLATFORM_ID,
+  ViewChild,
+  afterNextRender,
   inject,
   signal,
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { LucideAngularModule, Menu, X, ArrowUpRight, Trophy, Zap } from 'lucide-angular';
 import { MotionService } from '../../../core/services/motion.service';
@@ -23,11 +30,10 @@ interface NavLinkItem {
   selector: 'app-navbar',
   standalone: true,
   imports: [
-    CommonModule,
     RouterLink,
     LucideAngularModule,
-    MagneticDirective,
-  ],
+    MagneticDirective
+],
   template: `
     <header
       class="nav-shell"
@@ -99,11 +105,12 @@ interface NavLinkItem {
           </a>
 
           <button
+            #mobileMenuTrigger
             type="button"
             class="mobile-toggle"
             (click)="toggleMobileMenu()"
             [attr.aria-expanded]="mobileMenuOpen()"
-            aria-controls="mobile-nav-drawer"
+            [attr.aria-controls]="mobileMenuOpen() ? 'mobile-nav-drawer' : null"
             [attr.aria-label]="mobileMenuOpen() ? 'Close navigation menu' : 'Open navigation menu'"
           >
             @if (mobileMenuOpen()) {
@@ -478,7 +485,11 @@ interface NavLinkItem {
 })
 export class NavbarComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly router = inject(Router);
+  @ViewChild('mobileMenuTrigger') private mobileMenuTrigger?: ElementRef<HTMLButtonElement>;
   readonly motion = inject(MotionService);
   readonly game = inject(GameStateService);
 
@@ -505,9 +516,10 @@ export class NavbarComponent implements OnInit {
     this.updateRouteFlag(this.router.url);
     this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((e) => {
         this.updateRouteFlag(e.urlAfterRedirects);
-        this.mobileMenuOpen.set(false);
+        this.closeMobileMenu();
       });
 
     if (isPlatformBrowser(this.platformId)) {
@@ -522,19 +534,79 @@ export class NavbarComponent implements OnInit {
     }
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.mobileMenuOpen()) {
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void {
+    if (!isPlatformBrowser(this.platformId) || !this.mobileMenuOpen()) {
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
       this.closeMobileMenu();
+      return;
+    }
+
+    if (event.key !== 'Tab') {
+      return;
+    }
+
+    const drawer = this.document.getElementById('mobile-nav-drawer');
+    if (!drawer) {
+      return;
+    }
+
+    const focusable = Array.from(
+      drawer.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')
+    );
+    if (focusable.length === 0) {
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const activeElement = this.document.activeElement;
+    if (!drawer.contains(activeElement)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   }
 
   toggleMobileMenu(): void {
-    this.mobileMenuOpen.update((open) => !open);
+    if (this.mobileMenuOpen()) {
+      this.closeMobileMenu();
+      return;
+    }
+
+    this.mobileMenuOpen.set(true);
+    if (isPlatformBrowser(this.platformId)) {
+      afterNextRender(
+        () => {
+          if (this.mobileMenuOpen()) {
+            this.document
+              .getElementById('mobile-nav-drawer')
+              ?.querySelector<HTMLElement>('.mobile-nav-link')
+              ?.focus();
+          }
+        },
+        { injector: this.injector }
+      );
+    }
   }
 
   closeMobileMenu(): void {
+    if (!this.mobileMenuOpen()) {
+      return;
+    }
     this.mobileMenuOpen.set(false);
+    if (isPlatformBrowser(this.platformId)) {
+      this.mobileMenuTrigger?.nativeElement.focus();
+    }
   }
 
   navigateToSection(event: Event, sectionId: string): void {
@@ -557,4 +629,5 @@ export class NavbarComponent implements OnInit {
     const clean = url.split('#')[0].split('?')[0];
     this.isHomeRoute.set(clean === '/' || clean === '');
   }
+
 }

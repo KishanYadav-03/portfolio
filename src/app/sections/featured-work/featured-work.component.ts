@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule, ArrowUpRight, Sparkles, Terminal } from 'lucide-angular';
@@ -11,12 +11,11 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   selector: 'app-featured-work-section',
   standalone: true,
   imports: [
-    CommonModule,
     RouterLink,
     LucideAngularModule,
     ProjectMockupComponent,
-    RevealOnScrollDirective,
-  ],
+    RevealOnScrollDirective
+],
   template: `
     <section id="work" class="section-block work-section" aria-labelledby="work-heading">
       <div class="site-container">
@@ -24,15 +23,15 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
           <div>
             <div class="flex flex-wrap items-center gap-3">
               <span class="section-kicker">03 / SELECTED WORK</span>
-              <span class="quest-badge">5 PRODUCTION SYSTEMS</span>
+              <span class="quest-badge">5 SYSTEM CASE STUDIES</span>
             </div>
             <h2 id="work-heading" class="heading-section mt-4">
               Ideas Engineered Into <span class="text-accent-cobalt">Reality.</span>
             </h2>
           </div>
           <p class="text-lead max-w-xl m-0">
-            Flagship platforms, real-time voice infrastructure, and full-stack business systems
-            built for clarity, scale, and reliability.
+            Selected system case studies spanning conversational AI, real-time voice, and
+            full-stack business software.
           </p>
         </div>
 
@@ -43,7 +42,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
               <div class="flex flex-wrap items-center gap-3">
                 <span class="flagship-badge">
                   <lucide-icon [img]="sparklesIcon" class="w-3.5 h-3.5" aria-hidden="true" />
-                  01 • FLAGSHIP PLATFORM
+                  01 • FLAGSHIP CASE STUDY
                 </span>
                 <span class="font-mono-tech text-xs font-medium text-slate-500">
                   {{ flagshipProject.category }}
@@ -196,22 +195,63 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       }
 
       .flagship-launch {
+        position: relative;
+        isolation: isolate;
         display: grid;
         grid-template-columns: 1fr;
         gap: 2.5rem;
-        padding: clamp(1.75rem, 3.5vw, 3rem);
-        border-radius: var(--radius-xl);
-        background: linear-gradient(155deg, #ffffff 0%, #f8fafc 100%);
-        border: 1px solid var(--color-border);
-        box-shadow: var(--shadow-lg);
+        padding: clamp(1.75rem, 4vw, 4rem);
+        border-radius: 8px;
+        background:
+          radial-gradient(ellipse at 86% 20%, rgba(201, 86, 56, 0.18), transparent 34%),
+          linear-gradient(135deg, #17241f 0%, #101a20 100%);
+        color: #fffaf0;
+        overflow: hidden;
+      }
+
+      .flagship-launch::before {
+        content: '01';
+        position: absolute;
+        z-index: -1;
+        right: 2%;
+        top: -0.3em;
+        font-family: var(--font-display);
+        font-size: clamp(12rem, 28vw, 25rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.1em;
+        color: rgba(255, 250, 240, 0.035);
+        pointer-events: none;
       }
 
       @media (min-width: 1024px) {
         .flagship-launch {
-          grid-template-columns: 1fr 1.08fr;
+          grid-template-columns: 0.9fr 1.1fr;
           align-items: center;
-          gap: 3.5rem;
+          gap: clamp(2.5rem, 5vw, 5rem);
         }
+      }
+
+      .flagship-launch .heading-sub,
+      .flagship-launch .text-body,
+      .flagship-launch .pillar-item p,
+      .flagship-launch .arch-node {
+        color: #fffaf0;
+      }
+
+      .flagship-launch .text-body {
+        opacity: 0.76;
+      }
+
+      .flagship-launch .flagship-badge {
+        background: rgba(221, 130, 91, 0.14);
+        border-color: rgba(221, 130, 91, 0.34);
+        color: #f0ad8e;
+      }
+
+      .flagship-launch .pillar-label,
+      .flagship-launch .text-slate-500 {
+        color: rgba(255, 250, 240, 0.58);
       }
 
       .flagship-badge {
@@ -244,7 +284,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 
       .pillar-item {
         padding-left: 0.9rem;
-        border-left: 2px solid rgba(15, 23, 42, 0.12);
+        border-left: 1px solid rgba(255, 250, 240, 0.24);
 
         p {
           margin: 0.35rem 0 0;
@@ -255,7 +295,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       }
 
       .pillar-item--accent {
-        border-left-color: rgba(37, 99, 235, 0.45);
+        border-left-color: #d77858;
       }
 
       .pillar-label {
@@ -274,9 +314,10 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         justify-content: space-between;
         gap: 0.75rem;
         padding: 0.7rem 0.95rem;
-        border-radius: 12px;
-        background: rgba(248, 250, 252, 0.9);
-        border: 1px solid rgba(15, 23, 42, 0.07);
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.055);
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       }
 
       .arch-flow {
@@ -290,7 +331,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         font-family: var(--font-mono);
         font-size: 0.67rem;
         font-weight: 500;
-        color: #1e293b;
+        color: rgba(255, 250, 240, 0.82);
       }
 
       .arch-arrow {
@@ -310,7 +351,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         gap: 2.25rem;
         align-items: center;
         padding-top: 3.25rem;
-        border-top: 1px solid var(--color-border);
+        border-top: 1px solid var(--color-border-medium);
       }
 
       @media (min-width: 1024px) {
@@ -325,7 +366,23 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 
       .solution-callout {
         padding-left: 1rem;
-        border-left: 2px solid var(--color-accent-primary);
+        border-left: 1px solid var(--color-accent-primary);
+      }
+
+      @media (max-width: 639px) {
+        .flagship-launch::before {
+          right: -0.15em;
+          top: 0;
+          font-size: 15rem;
+        }
+
+        .flagship-launch {
+          padding: 1.5rem;
+        }
+
+        .project-row {
+          padding-top: 2rem;
+        }
       }
     `,
   ],

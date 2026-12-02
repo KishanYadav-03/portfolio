@@ -1,4 +1,4 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   Component,
@@ -16,7 +16,7 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
 @Component({
   selector: 'app-neural-core-canvas',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   template: `
     <div #host class="neural-core-host" aria-hidden="true">
       @if (!webglActive()) {
@@ -26,16 +26,16 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
           <svg viewBox="0 0 360 360" class="fallback-svg" fill="none">
             <defs>
               <radialGradient id="coreCenterGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.9" />
-                <stop offset="50%" stop-color="#4F7CFF" stop-opacity="0.4" />
-                <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0" />
+                <stop offset="0%" stop-color="#E9A17E" stop-opacity="0.92" />
+                <stop offset="48%" stop-color="#D77858" stop-opacity="0.48" />
+                <stop offset="100%" stop-color="#82AAA0" stop-opacity="0" />
               </radialGradient>
             </defs>
-            <circle cx="180" cy="180" r="145" stroke="rgba(79,124,255,0.22)" stroke-dasharray="4 6" />
-            <circle cx="180" cy="180" r="108" stroke="rgba(139,92,246,0.34)" />
-            <circle cx="180" cy="180" r="68" stroke="rgba(34,211,238,0.45)" stroke-dasharray="8 4" />
+            <circle cx="180" cy="180" r="145" stroke="rgba(226,157,122,0.24)" stroke-dasharray="4 6" />
+            <circle cx="180" cy="180" r="108" stroke="rgba(130,170,160,0.34)" />
+            <circle cx="180" cy="180" r="68" stroke="rgba(233,161,126,0.45)" stroke-dasharray="8 4" />
             <circle cx="180" cy="180" r="36" fill="url(#coreCenterGrad)" />
-            <g stroke="rgba(148,163,184,0.32)" stroke-width="1">
+            <g stroke="rgba(226,226,207,0.32)" stroke-width="1">
               <line x1="180" y1="72" x2="274" y2="128" />
               <line x1="274" y1="128" x2="255" y2="255" />
               <line x1="255" y1="255" x2="105" y2="255" />
@@ -46,12 +46,12 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
               <line x1="86" y1="128" x2="180" y2="180" />
             </g>
             <g>
-              <circle cx="180" cy="72" r="5" fill="#0891B2" />
-              <circle cx="274" cy="128" r="5" fill="#3B66F5" />
-              <circle cx="255" cy="255" r="5" fill="#7C3AED" />
-              <circle cx="105" cy="255" r="5" fill="#3B66F5" />
-              <circle cx="86" cy="128" r="5" fill="#0891B2" />
-              <circle cx="180" cy="180" r="8" fill="#0F172A" />
+              <circle cx="180" cy="72" r="5" fill="#82AAA0" />
+              <circle cx="274" cy="128" r="5" fill="#E9A17E" />
+              <circle cx="255" cy="255" r="5" fill="#D77858" />
+              <circle cx="105" cy="255" r="5" fill="#E9A17E" />
+              <circle cx="86" cy="128" r="5" fill="#82AAA0" />
+              <circle cx="180" cy="180" r="8" fill="#FFF6E7" />
             </g>
           </svg>
         </div>
@@ -88,11 +88,11 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
         inset: 14%;
         border-radius: 9999px;
         background: radial-gradient(
-          circle,
-          rgba(79, 124, 255, 0.25) 0%,
-          rgba(139, 92, 246, 0.14) 48%,
-          transparent 74%
-        );
+            circle,
+            rgba(215, 120, 88, 0.25) 0%,
+            rgba(71, 122, 114, 0.16) 48%,
+            transparent 74%
+          );
         filter: blur(22px);
       }
 
@@ -101,6 +101,12 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
         width: 100%;
         height: 100%;
         animation: orbitSpin 42s linear infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .fallback-svg {
+          animation: none;
+        }
       }
     `,
   ],
@@ -118,13 +124,24 @@ export class NeuralCoreCanvasComponent implements AfterViewInit, OnDestroy {
   private cleanupFn: (() => void) | null = null;
   private isVisible = true;
   private observer: IntersectionObserver | null = null;
+  private reducedMotionQuery: MediaQueryList | null = null;
+  private sceneLoading = false;
+  private destroyed = false;
 
-  async ngAfterViewInit(): Promise<void> {
+  ngAfterViewInit(): void {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
 
+    this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotionQuery.addEventListener('change', this.onReducedMotionChange);
+    this.loadScene();
+  }
+
+  private async loadScene(): Promise<void> {
     if (
+      this.sceneLoading ||
+      this.destroyed ||
       !this.data.siteConfig.enableThreeHero ||
       this.motion.prefersReducedMotion() ||
       !this.supportsWebGL()
@@ -132,13 +149,33 @@ export class NeuralCoreCanvasComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
+    this.sceneLoading = true;
     try {
       const THREE = await import('three');
+      if (this.destroyed || this.motion.prefersReducedMotion()) {
+        return;
+      }
       this.initScene(THREE);
-    } catch {
-      this.webglActive.set(false);
+    } catch (error) {
+      if (!this.destroyed) {
+        console.warn('Three.js could not initialize; using the static hero illustration.', error);
+        this.webglActive.set(false);
+      }
+    } finally {
+      this.sceneLoading = false;
     }
   }
+
+  private readonly onReducedMotionChange = (event: MediaQueryListEvent): void => {
+    if (event.matches) {
+      this.cleanupFn?.();
+      this.cleanupFn = null;
+      this.webglActive.set(false);
+      return;
+    }
+
+    void this.loadScene();
+  };
 
   private supportsWebGL(): boolean {
     try {
@@ -180,7 +217,7 @@ export class NeuralCoreCanvasComponent implements AfterViewInit, OnDestroy {
     // Outer organic wireframe shell
     const icosaGeo = new THREE.IcosahedronGeometry(1.52, 2);
     const wireMat = new THREE.MeshBasicMaterial({
-      color: 0x3b66f5,
+      color: 0xd77858,
       wireframe: true,
       transparent: true,
       opacity: 0.24,
@@ -191,7 +228,7 @@ export class NeuralCoreCanvasComponent implements AfterViewInit, OnDestroy {
     // Inner violet geometric core
     const innerGeo = new THREE.OctahedronGeometry(0.84, 1);
     const innerMat = new THREE.MeshBasicMaterial({
-      color: 0x7c3aed,
+      color: 0x82aaa0,
       wireframe: true,
       transparent: true,
       opacity: 0.42,
@@ -205,9 +242,9 @@ export class NeuralCoreCanvasComponent implements AfterViewInit, OnDestroy {
     const nodeColors = new Float32Array(nodeCount * 3);
     const vectors: Array<{ x: number; y: number; z: number }> = [];
 
-    const cPrimary = new THREE.Color(0x3b66f5);
-    const cViolet = new THREE.Color(0x7c3aed);
-    const cCyan = new THREE.Color(0x0891b2);
+    const cPrimary = new THREE.Color(0xd77858);
+    const cViolet = new THREE.Color(0x82aaa0);
+    const cCyan = new THREE.Color(0xe9a17e);
 
     for (let i = 0; i < nodeCount; i++) {
       const phi = Math.acos(1 - (2 * (i + 0.5)) / nodeCount);
@@ -266,7 +303,7 @@ export class NeuralCoreCanvasComponent implements AfterViewInit, OnDestroy {
     const lineGeo = new THREE.BufferGeometry();
     lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineCoords, 3));
     const lineMat = new THREE.LineBasicMaterial({
-      color: 0x0891b2,
+      color: 0x82aaa0,
       transparent: true,
       opacity: 0.28,
     });
@@ -298,7 +335,8 @@ export class NeuralCoreCanvasComponent implements AfterViewInit, OnDestroy {
     let pointerX = 0;
     let pointerY = 0;
     let scrollFactor = 0;
-    let rafId = 0;
+    let rafId: number | null = null;
+    let scheduleFrame: (() => void) | null = null;
 
     const onPointerMove = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
@@ -324,49 +362,67 @@ export class NeuralCoreCanvasComponent implements AfterViewInit, OnDestroy {
       this.observer = new IntersectionObserver(
         (entries) => {
           this.isVisible = entries[0]?.isIntersecting ?? true;
+          if (this.isVisible) {
+            scheduleFrame?.();
+          } else if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
         },
         { threshold: 0.05 }
       );
       this.observer.observe(container);
     }
 
+    const timer = new THREE.Timer();
+    timer.connect(document);
+
     this.ngZone.runOutsideAngular(() => {
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onResize, { passive: true });
 
-      const clock = new THREE.Clock();
-
-      const animate = () => {
-        rafId = window.requestAnimationFrame(animate);
+      const animate = (timestamp?: number) => {
+        rafId = null;
+        timer.update(timestamp);
         if (!this.isVisible) {
           return;
         }
-        const elapsed = clock.getElapsedTime();
+        const delta = Math.min(timer.getDelta(), 0.05);
 
         // Smooth rotation + subtle cursor tracking + scroll expansion
-        rootGroup.rotation.y += (elapsed * 0.16 + pointerX * 0.42 - rootGroup.rotation.y) * 0.04;
+        rootGroup.rotation.y +=
+          (pointerX * 0.42 - rootGroup.rotation.y) * 0.04 + delta * 0.16;
         rootGroup.rotation.x += (pointerY * 0.28 - rootGroup.rotation.x) * 0.04;
         const targetScale = 1 + scrollFactor * 0.24;
         rootGroup.scale.setScalar(
           rootGroup.scale.x + (targetScale - rootGroup.scale.x) * 0.06
         );
 
-        innerMesh.rotation.y = -elapsed * 0.26;
-        innerMesh.rotation.z = elapsed * 0.18;
-        dust.rotation.y = elapsed * 0.05;
+        innerMesh.rotation.y -= delta * 0.26;
+        innerMesh.rotation.z += delta * 0.18;
+        dust.rotation.y += delta * 0.05;
 
         renderer.render(scene, camera);
+        scheduleFrame?.();
       };
 
-      animate();
+      scheduleFrame = () => {
+        if (rafId === null) {
+          rafId = window.requestAnimationFrame(animate);
+        }
+      };
+      scheduleFrame();
     });
 
     this.cleanupFn = () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      timer.dispose();
       this.observer?.disconnect();
       this.observer = null;
 
@@ -388,6 +444,8 @@ export class NeuralCoreCanvasComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    this.reducedMotionQuery?.removeEventListener('change', this.onReducedMotionChange);
     this.cleanupFn?.();
     this.cleanupFn = null;
   }

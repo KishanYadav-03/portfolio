@@ -1,4 +1,4 @@
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   Component,
@@ -14,7 +14,7 @@ import { PortfolioDataService } from '../../../core/services/portfolio-data.serv
 @Component({
   selector: 'app-custom-cursor',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   template: `
     @if (enabled()) {
       <div
