@@ -20,8 +20,6 @@ import {
   LucideAngularModule,
   Mail,
   Phone,
-  Copy,
-  Check,
   ExternalLink,
   Calendar,
   Info,
@@ -230,15 +228,6 @@ function excessiveLinksValidator(control: AbstractControl): ValidationErrors | n
             </div>
 
             <div class="field-group">
-              <label for="preferredChannel" class="field-label">Preferred contact method</label>
-              <select id="preferredChannel" formControlName="preferredMethod" class="field-input">
-                @for (method of contactMethods; track method) {
-                  <option [value]="method">{{ method }}</option>
-                }
-              </select>
-            </div>
-
-            <div class="field-group">
               <label for="description" class="field-label">Project description *</label>
               <textarea
                 id="description"
@@ -314,20 +303,6 @@ function excessiveLinksValidator(control: AbstractControl): ValidationErrors | n
                     Send Verified Email
                   }
                 </span>
-              </button>
-
-              <button
-                type="button"
-                class="btn-secondary"
-                (click)="copySummary()"
-              >
-                @if (copied()) {
-                  <lucide-icon [img]="checkIcon" class="w-4 h-4 text-emerald-600" aria-hidden="true" />
-                  <span>Summary Copied</span>
-                } @else {
-                  <lucide-icon [img]="copyIcon" class="w-4 h-4" aria-hidden="true" />
-                  <span>Copy Summary</span>
-                }
               </button>
             </div>
 
@@ -642,8 +617,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
 
   readonly mailIcon = Mail;
   readonly phoneIcon = Phone;
-  readonly copyIcon = Copy;
-  readonly checkIcon = Check;
   readonly externalIcon = ExternalLink;
   readonly calendarIcon = Calendar;
   readonly infoIcon = Info;
@@ -662,19 +635,11 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
     'Other',
   ];
 
-  readonly contactMethods = [
-    'Email Draft / Composer',
-    'WhatsApp (+91 6392050022)',
-    'LinkedIn',
-    'No preference',
-  ];
-
   readonly enquiryForm = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
     workEmail: ['', [Validators.required, Validators.email]],
     company: [''],
     projectType: [this.projectTypes[0], [Validators.required]],
-    preferredMethod: [this.contactMethods[0]],
     description: [
       '',
       [Validators.required, Validators.minLength(15), Validators.maxLength(3000), excessiveLinksValidator],
@@ -687,7 +652,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
   readonly challengeB = signal(Math.floor(Math.random() * 6) + 2);
   readonly submitted = signal(false);
   readonly submitting = signal(false);
-  readonly copied = signal(false);
   readonly statusMessage = signal('');
   readonly statusError = signal(false);
   readonly verifiedDispatchReady = signal(false);
@@ -695,7 +659,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
 
   private mountedAt = Date.now();
   private readonly minDwellMs = 2000;
-  private copyTimer: number | null = null;
   private cooldownTimer: number | null = null;
   private destroyed = false;
 
@@ -754,7 +717,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
           `Name: ${this.sanitizeHeaderText(v.fullName) || 'Not provided'}`,
           `Company: ${this.sanitizeHeaderText(v.company) || 'Not specified'}`,
           `Project Type: ${v.projectType}`,
-          `Preferred Channel: ${v.preferredMethod}`,
           v.description ? `Details: ${v.description.trim()}` : '',
         ]
           .filter(Boolean)
@@ -810,7 +772,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
       `Work Email: ${this.sanitizeHeaderText(v.workEmail)}`,
       `Company: ${this.sanitizeHeaderText(v.company) || 'Not specified'}`,
       `Project Type: ${this.sanitizeHeaderText(v.projectType)}`,
-      `Preferred Channel: ${this.sanitizeHeaderText(v.preferredMethod)}`,
       '',
       'Project Description:',
       v.description.trim(),
@@ -900,7 +861,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
           workEmail: this.sanitizeHeaderText(v.workEmail),
           company: this.sanitizeHeaderText(v.company),
           projectType: v.projectType,
-          preferredMethod: v.preferredMethod,
           description: v.description.trim(),
           websiteUrl: v.websiteUrl,
           challengeA: this.challengeA(),
@@ -918,7 +878,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
         this.verifiedDispatchReady.set(false);
         this.enquiryForm.reset({
           projectType: this.projectTypes[0],
-          preferredMethod: this.contactMethods[0],
         });
         this.submitted.set(false);
         this.regenerateChallenge();
@@ -951,45 +910,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
     }
   }
 
-  async copySummary(): Promise<void> {
-    this.submitted.set(true);
-    this.enquiryForm.markAllAsTouched();
-
-    if (this.enquiryForm.invalid || !this.isHumanCheckPassed()) {
-      this.statusError.set(true);
-      this.statusMessage.set('Complete required fields and the anti-spam check to copy your summary.');
-      return;
-    }
-
-    const text = this.formatSummaryText();
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(text);
-        if (this.destroyed) {
-          return;
-        }
-        this.statusError.set(false);
-        this.copied.set(true);
-        this.statusMessage.set('Verified enquiry summary copied to clipboard.');
-        if (this.copyTimer !== null) {
-          window.clearTimeout(this.copyTimer);
-        }
-        this.copyTimer = window.setTimeout(() => {
-          this.copied.set(false);
-          this.copyTimer = null;
-        }, 2600);
-      } else {
-        this.statusError.set(true);
-        this.statusMessage.set('Clipboard access is unavailable. Use the email or WhatsApp option.');
-      }
-    } catch {
-      if (!this.destroyed) {
-        this.statusError.set(true);
-        this.statusMessage.set('Clipboard access was unavailable. Use the email or WhatsApp option.');
-      }
-    }
-  }
-
   private startCooldown(): void {
     this.cooldownSeconds.set(20);
     if (this.cooldownTimer !== null) {
@@ -1011,9 +931,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
-    if (this.copyTimer !== null) {
-      window.clearTimeout(this.copyTimer);
-    }
     if (this.cooldownTimer !== null) {
       window.clearInterval(this.cooldownTimer);
     }

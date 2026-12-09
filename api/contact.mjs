@@ -85,7 +85,7 @@ export default async function handler(req, res) {
   const workEmail = sanitizeSingleLine(body.workEmail);
   const company = sanitizeSingleLine(body.company) || 'Not specified';
   const projectType = sanitizeSingleLine(body.projectType) || 'General Enquiry';
-  const preferredMethod = sanitizeSingleLine(body.preferredMethod) || 'Not specified';
+  const preferredMethod = sanitizeSingleLine(body.preferredMethod);
   const description = String(body.description ?? '').trim();
 
   if (fullName.length < 2 || fullName.length > 100) {
@@ -109,7 +109,7 @@ export default async function handler(req, res) {
     `Work Email: ${workEmail}`,
     `Company: ${company}`,
     `Project Type: ${projectType}`,
-    `Preferred Contact: ${preferredMethod}`,
+    ...(preferredMethod ? [`Preferred Contact: ${preferredMethod}`] : []),
     '',
     'Project Description:',
     description,
@@ -121,8 +121,9 @@ export default async function handler(req, res) {
       <p><strong>Name:</strong> ${escapeHtml(fullName)}<br/>
       <strong>Work Email:</strong> ${escapeHtml(workEmail)}<br/>
       <strong>Company:</strong> ${escapeHtml(company)}<br/>
-      <strong>Project Type:</strong> ${escapeHtml(projectType)}<br/>
-      <strong>Preferred Channel:</strong> ${escapeHtml(preferredMethod)}</p>
+      <strong>Project Type:</strong> ${escapeHtml(projectType)}${
+    preferredMethod ? `<br/>\n      <strong>Preferred Channel:</strong> ${escapeHtml(preferredMethod)}` : ''
+  }</p>
       <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 16px 0;" />
       <p style="white-space: pre-wrap;">${escapeHtml(description)}</p>
     </div>

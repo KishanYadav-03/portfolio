@@ -137,6 +137,7 @@ interface NavLinkItem {
         role="dialog"
         aria-modal="true"
         aria-label="Mobile navigation"
+        data-lenis-prevent
       >
         <div class="mobile-drawer-head">
           <span class="brand-wordmark">

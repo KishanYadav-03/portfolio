@@ -8,10 +8,13 @@ import {
   Injector,
   Input,
   OnChanges,
+  OnDestroy,
   Output,
   PLATFORM_ID,
+  QueryList,
   SimpleChanges,
   ViewChild,
+  ViewChildren,
   afterNextRender,
   computed,
   inject,
@@ -55,6 +58,7 @@ interface CommandAction {
         role="dialog"
         aria-modal="true"
         aria-label="Quick navigation command palette"
+        data-lenis-prevent
       >
         <div class="cmd-search-bar">
           <lucide-icon [img]="searchIcon" class="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
@@ -77,7 +81,7 @@ interface CommandAction {
           </button>
         </div>
 
-        <div class="cmd-results" role="listbox" aria-label="Available navigation actions">
+        <div class="cmd-results" role="listbox" aria-label="Available navigation actions" data-lenis-prevent>
           @if (filteredActions().length === 0) {
             <div class="cmd-empty">
               No matching sections or projects found for "{{ query() }}".
@@ -85,6 +89,7 @@ interface CommandAction {
           } @else {
             @for (item of filteredActions(); track item.id; let idx = $index) {
               <button
+                #optionButton
                 type="button"
                 role="option"
                 class="cmd-item"
@@ -185,6 +190,8 @@ interface CommandAction {
       .cmd-results {
         max-height: 340px;
         overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
         padding: 0.45rem;
         display: flex;
         flex-direction: column;
@@ -235,11 +242,13 @@ interface CommandAction {
     `,
   ],
 })
-export class CommandPaletteComponent implements OnChanges {
+export class CommandPaletteComponent implements OnChanges, OnDestroy {
   @Input() open = false;
   @Output() closed = new EventEmitter<void>();
 
   @ViewChild('searchInput') private searchInput?: ElementRef<HTMLInputElement>;
+  @ViewChildren('optionButton') private optionButtons?: QueryList<ElementRef<HTMLButtonElement>>;
+  private scrollLocked = false;
 
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
@@ -329,13 +338,31 @@ export class CommandPaletteComponent implements OnChanges {
   });
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['open'] && this.open && isPlatformBrowser(this.platformId)) {
+    if (!changes['open'] || !isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    if (this.open) {
+      if (!this.scrollLocked) {
+        this.motion.pauseSmoothScroll();
+        this.scrollLocked = true;
+      }
       this.query.set('');
       this.selectedIndex.set(0);
       afterNextRender(
         () => this.searchInput?.nativeElement.focus(),
         { injector: this.injector }
       );
+    } else if (this.scrollLocked) {
+      this.motion.resumeSmoothScroll();
+      this.scrollLocked = false;
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.scrollLocked) {
+      this.motion.resumeSmoothScroll();
+      this.scrollLocked = false;
     }
   }
 
@@ -365,13 +392,20 @@ export class CommandPaletteComponent implements OnChanges {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       this.selectedIndex.update((i) => (i + 1) % items.length);
+      this.scrollActiveOptionIntoView();
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       this.selectedIndex.update((i) => (i - 1 + items.length) % items.length);
+      this.scrollActiveOptionIntoView();
     } else if (event.key === 'Enter' && this.document.activeElement === this.searchInput?.nativeElement) {
       event.preventDefault();
       this.executeAction(items[this.selectedIndex()]);
     }
+  }
+
+  private scrollActiveOptionIntoView(): void {
+    const btn = this.optionButtons?.get(this.selectedIndex())?.nativeElement;
+    btn?.scrollIntoView({ block: 'nearest' });
   }
 
   executeAction(item: CommandAction): void {

@@ -19,6 +19,7 @@ export class MotionService implements OnDestroy {
   private mediaQuery: MediaQueryList | null = null;
   private scrollListener: (() => void) | null = null;
   private initialized = false;
+  private scrollLockCount = 0;
 
   constructor() {
     if (this.isBrowser) {
@@ -113,6 +114,32 @@ export class MotionService implements OnDestroy {
     this.activeSection.set(sectionId);
   }
 
+  /** Pauses Lenis smooth scroll and background page scrolling while a modal/drawer is open. */
+  pauseSmoothScroll(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    this.scrollLockCount += 1;
+    if (this.scrollLockCount === 1) {
+      this.lenis?.stop();
+      this.document.documentElement.style.overflow = 'hidden';
+    }
+  }
+
+  /** Resumes Lenis smooth scroll and background page scrolling once all modals close. */
+  resumeSmoothScroll(): void {
+    if (!this.isBrowser || this.scrollLockCount === 0) {
+      return;
+    }
+    this.scrollLockCount -= 1;
+    if (this.scrollLockCount === 0) {
+      this.document.documentElement.style.overflow = '';
+      if (!this.prefersReducedMotion()) {
+        this.lenis?.start();
+      }
+    }
+  }
+
   private updateScrollProgress(): void {
     const docEl = this.document.documentElement;
     const scrollable = docEl.scrollHeight - window.innerHeight;
@@ -144,6 +171,8 @@ export class MotionService implements OnDestroy {
     if (!this.isBrowser) {
       return;
     }
+    this.scrollLockCount = 0;
+    this.document.documentElement.style.overflow = '';
     this.destroySmoothScroll();
     if (this.scrollListener) {
       window.removeEventListener('scroll', this.scrollListener);
