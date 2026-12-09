@@ -89,18 +89,20 @@ export class MotionService implements OnDestroy {
       if (!el) {
         return;
       }
-      if (this.lenis && !this.prefersReducedMotion()) {
+      if (this.lenis && !this.prefersReducedMotion() && this.scrollLockCount === 0) {
+        this.lenis.resize();
         this.lenis.scrollTo(el, { offset });
       } else {
-        el.scrollIntoView({
+        const y = el.getBoundingClientRect().top + window.scrollY + offset;
+        window.scrollTo({
+          top: Math.max(0, y),
           behavior: this.prefersReducedMotion() ? 'auto' : 'smooth',
-          block: 'start',
         });
       }
       return;
     }
 
-    if (this.lenis && !this.prefersReducedMotion()) {
+    if (this.lenis && !this.prefersReducedMotion() && this.scrollLockCount === 0) {
       this.lenis.scrollTo(target);
     } else {
       window.scrollTo({
@@ -108,6 +110,31 @@ export class MotionService implements OnDestroy {
         behavior: this.prefersReducedMotion() ? 'auto' : 'smooth',
       });
     }
+  }
+
+  /**
+   * Waits briefly for lazy-loaded home route sections to mount before scrolling,
+   * avoiding dropped jumps when navigating from a case-study page back to `/`.
+   */
+  scrollToTargetWhenReady(sectionId: string, offset = -76, maxAttempts = 15): void {
+    if (!this.isBrowser) {
+      return;
+    }
+    const id = sectionId.replace(/^#/, '');
+    let attempt = 0;
+
+    const tryScroll = (): void => {
+      if (this.document.getElementById(id)) {
+        window.requestAnimationFrame(() => this.scrollToTarget(id, offset));
+        return;
+      }
+      attempt += 1;
+      if (attempt < maxAttempts) {
+        window.setTimeout(tryScroll, 45);
+      }
+    };
+
+    tryScroll();
   }
 
   setActiveSection(sectionId: string): void {

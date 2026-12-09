@@ -18,6 +18,11 @@ html {
   scroll-behavior: smooth;
   overflow-x: clip;
   color-scheme: light;
+
+  &.lenis,
+  &.lenis body {
+    scroll-behavior: auto;
+  }
 }
 
 body {

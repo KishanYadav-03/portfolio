@@ -263,7 +263,7 @@ export class FooterComponent {
       return;
     }
     this.router.navigate(['/']).then(() => {
-      window.setTimeout(() => this.motion.scrollToTarget(sectionId), 90);
+      this.motion.scrollToTargetWhenReady(sectionId);
     });
   }
 

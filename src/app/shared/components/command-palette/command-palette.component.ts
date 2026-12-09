@@ -268,21 +268,25 @@ export class CommandPaletteComponent implements OnChanges, OnDestroy {
   readonly selectedIndex = signal(0);
 
   private readonly baseActions: CommandAction[] = [
-    ...['home', 'demo', 'about', 'services', 'projects', 'architecture', 'toolkit', 'experience', 'contact'].map((id) => ({
-      id: `sec-${id}`,
+    ...[
+      { id: 'home', label: 'Home' },
+      { id: 'demo', label: 'Featured Platform Demo' },
+      { id: 'about', label: 'About' },
+      { id: 'services', label: 'Capabilities & Solutions' },
+      { id: 'work', label: 'Projects' },
+      { id: 'architecture', label: 'Inside the Engineering Lab' },
+      { id: 'toolkit', label: 'Technical Expertise' },
+      { id: 'experience', label: 'Experience' },
+      { id: 'industries', label: 'Industries' },
+      { id: 'process', label: 'Engineering Process' },
+      { id: 'engagement', label: 'Collaboration' },
+      { id: 'contact', label: 'Contact' },
+    ].map((sec) => ({
+      id: `sec-${sec.id}`,
       group: 'Sections' as const,
-      label:
-        id === 'demo'
-          ? 'Featured Platform Demo'
-          : id === 'services'
-          ? 'Capabilities & Solutions'
-          : id === 'architecture'
-          ? 'Inside the Engineering Lab'
-          : id === 'toolkit'
-          ? 'Technical Expertise'
-          : id.charAt(0).toUpperCase() + id.slice(1),
-      meta: `#${id}`,
-      run: () => this.goToSection(id),
+      label: sec.label,
+      meta: `#${sec.id}`,
+      run: () => this.goToSection(sec.id),
     })),
     ...this.data.projects.map((p) => ({
       id: `proj-${p.slug}`,
@@ -353,13 +357,16 @@ export class CommandPaletteComponent implements OnChanges, OnDestroy {
         () => this.searchInput?.nativeElement.focus(),
         { injector: this.injector }
       );
-    } else if (this.scrollLocked) {
-      this.motion.resumeSmoothScroll();
-      this.scrollLocked = false;
+    } else {
+      this.unlockScroll();
     }
   }
 
   ngOnDestroy(): void {
+    this.unlockScroll();
+  }
+
+  private unlockScroll(): void {
     if (this.scrollLocked) {
       this.motion.resumeSmoothScroll();
       this.scrollLocked = false;
@@ -413,6 +420,7 @@ export class CommandPaletteComponent implements OnChanges, OnDestroy {
   }
 
   closePalette(): void {
+    this.unlockScroll();
     this.closed.emit();
   }
 
@@ -420,11 +428,15 @@ export class CommandPaletteComponent implements OnChanges, OnDestroy {
     this.closePalette();
     const cleanUrl = this.router.url.split('#')[0].split('?')[0];
     if (cleanUrl === '/' || cleanUrl === '') {
-      this.motion.scrollToTarget(sectionId);
+      if (isPlatformBrowser(this.platformId)) {
+        window.requestAnimationFrame(() => this.motion.scrollToTarget(sectionId));
+      } else {
+        this.motion.scrollToTarget(sectionId);
+      }
       return;
     }
     this.router.navigate(['/']).then(() => {
-      window.setTimeout(() => this.motion.scrollToTarget(sectionId), 90);
+      this.motion.scrollToTargetWhenReady(sectionId);
     });
   }
 }

@@ -9,6 +9,7 @@ import {
   AudioWaveform,
 } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
+import { MotionService } from '../../core/services/motion.service';
 import { VideoPlayerComponent } from '../../shared/components/video-player/video-player.component';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 
@@ -180,7 +181,11 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                 <span>Read Platform Case Study</span>
                 <lucide-icon [img]="arrowIcon" class="w-4 h-4" aria-hidden="true" />
               </a>
-              <a href="#architecture" class="btn-secondary">
+              <a
+                href="#architecture"
+                (click)="scrollToArchitecture($event)"
+                class="btn-secondary"
+              >
                 <span>Try Interactive Lab</span>
               </a>
             </div>
@@ -408,6 +413,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 })
 export class FeaturedDemoSectionComponent {
   private readonly data = inject(PortfolioDataService);
+  private readonly motion = inject(MotionService);
 
   readonly flagship = this.data.projects.find((p) => p.flagship);
   readonly activeMode = signal<'chatbot' | 'voice'>('chatbot');
@@ -417,4 +423,9 @@ export class FeaturedDemoSectionComponent {
   readonly arrowIcon = ArrowUpRight;
   readonly checkIcon = CheckCircle2;
   readonly waveIcon = AudioWaveform;
+
+  scrollToArchitecture(event: Event): void {
+    event.preventDefault();
+    this.motion.scrollToTarget('architecture');
+  }
 }
