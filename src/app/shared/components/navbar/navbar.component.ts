@@ -18,7 +18,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { LucideAngularModule, Menu, X, ArrowUpRight, Command } from 'lucide-angular';
 import { MotionService } from '../../../core/services/motion.service';
-import { GameStateService } from '../../../core/services/game-state.service';
 import { MagneticDirective } from '../../directives/magnetic.directive';
 import { CommandPaletteComponent } from '../command-palette/command-palette.component';
 
@@ -436,7 +435,6 @@ export class NavbarComponent implements OnInit {
   private readonly router = inject(Router);
   @ViewChild('mobileMenuTrigger') private mobileMenuTrigger?: ElementRef<HTMLButtonElement>;
   readonly motion = inject(MotionService);
-  readonly game = inject(GameStateService);
 
   readonly menuIcon = Menu;
   readonly closeIcon = X;

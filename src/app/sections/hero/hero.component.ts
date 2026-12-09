@@ -12,23 +12,13 @@ import {
   ArrowRight,
   ArrowDown,
   Crosshair,
-  RotateCcw,
   FileText,
 } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
 import { MotionService } from '../../core/services/motion.service';
-import { GameStateService } from '../../core/services/game-state.service';
 import { NeuralCoreCanvasComponent } from '../../shared/components/neural-core-canvas/neural-core-canvas.component';
 import { MagneticDirective } from '../../shared/directives/magnetic.directive';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
-
-interface SignalOrb {
-  id: number;
-  xPct: number;
-  yPct: number;
-  label: string;
-  tone: 'blue' | 'violet' | 'cyan' | 'emerald' | 'amber';
-}
 
 @Component({
   selector: 'app-hero-section',
@@ -127,7 +117,7 @@ interface SignalOrb {
           </div>
         </div>
 
-        <!-- Obsidian 3D Neural Core Showcase + Optional Interactive Signal Catcher -->
+        <!-- Obsidian 3D Neural Core Showcase -->
         <div class="hero-visual">
           <div class="visual-stage">
             <div class="stage-reticle" aria-hidden="true"></div>
@@ -137,42 +127,10 @@ interface SignalOrb {
                 <lucide-icon [img]="crosshairIcon" class="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
                 <span>Neural Architecture Core</span>
               </span>
-              <div class="flex items-center gap-2">
-                <span class="score-chip">SIGNALS: {{ game.heroScore() }}</span>
-                <button
-                  type="button"
-                  class="reset-orb-btn"
-                  (click)="spawnNewOrb()"
-                  title="Respawn interactive node"
-                  aria-label="Respawn AI signal node"
-                >
-                  <lucide-icon [img]="resetIcon" class="w-3 h-3" aria-hidden="true" />
-                </button>
-              </div>
+              <span class="status-chip">3D TOPOLOGY</span>
             </div>
 
             <app-neural-core-canvas />
-
-            @for (orb of activeOrbs(); track orb.id) {
-              <button
-                type="button"
-                class="signal-orb"
-                [attr.data-tone]="orb.tone"
-                [style.left.%]="orb.xPct"
-                [style.top.%]="orb.yPct"
-                (click)="catchOrb(orb.id)"
-                [attr.aria-label]="'Inspect ' + orb.label + ' signal node'"
-              >
-                <span class="orb-ping" aria-hidden="true"></span>
-                <span>+{{ orb.label }}</span>
-              </button>
-            }
-
-            @if (lastHitText()) {
-              <div class="hit-feedback" aria-live="polite">
-                {{ lastHitText() }}
-              </div>
-            }
 
             <span class="tech-tag tag-top-left" aria-hidden="true">Software &amp; Architecture</span>
             <span class="tech-tag tag-top-right" aria-hidden="true">Large Language Models</span>
@@ -430,7 +388,7 @@ interface SignalOrb {
         color: rgba(248, 250, 252, 0.8);
       }
 
-      .score-chip {
+      .status-chip {
         padding: 0.16rem 0.55rem;
         border-radius: var(--radius-full);
         background: rgba(37, 99, 235, 0.28);
@@ -438,72 +396,6 @@ interface SignalOrb {
         font-size: 0.68rem;
         font-weight: 600;
         color: #bfdbfe;
-      }
-
-      .reset-orb-btn {
-        width: 24px;
-        height: 24px;
-        border-radius: 9999px;
-        background: #1e293b;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        display: grid;
-        place-items: center;
-        cursor: pointer;
-        color: rgba(248, 250, 252, 0.82);
-
-        &:hover {
-          border-color: #60a5fa;
-          color: #ffffff;
-        }
-      }
-
-      .signal-orb {
-        position: absolute;
-        transform: translate(-50%, -50%);
-        z-index: 6;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        padding: 0.32rem 0.72rem;
-        border-radius: 9999px;
-        background: rgba(15, 23, 42, 0.94);
-        border: 1px solid rgba(96, 165, 250, 0.55);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-        font-family: var(--font-mono);
-        font-size: 0.68rem;
-        font-weight: 600;
-        color: #f8fafc;
-        cursor: pointer;
-        transition: transform 150ms ease, box-shadow 150ms ease;
-
-        &:hover {
-          transform: translate(-50%, -50%) scale(1.08);
-          box-shadow: 0 10px 26px rgba(37, 99, 235, 0.35);
-        }
-      }
-
-      .orb-ping {
-        width: 7px;
-        height: 7px;
-        border-radius: 9999px;
-        background: #22d3ee;
-        animation: pulseGlow 1.4s ease-in-out infinite;
-      }
-
-      .hit-feedback {
-        position: absolute;
-        top: 46px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 7;
-        padding: 0.24rem 0.75rem;
-        border-radius: 9999px;
-        background: #059669;
-        color: #ffffff;
-        font-family: var(--font-mono);
-        font-size: 0.68rem;
-        font-weight: 600;
-        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.32);
       }
 
       .tech-tag {
@@ -617,7 +509,6 @@ interface SignalOrb {
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .orb-ping,
         .scroll-cue-icon {
           animation: none;
         }
@@ -629,7 +520,6 @@ export class HeroSectionComponent implements OnInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly data = inject(PortfolioDataService);
   private readonly motion = inject(MotionService);
-  readonly game = inject(GameStateService);
 
   readonly profile = this.data.profile;
   readonly siteConfig = this.data.siteConfig;
@@ -637,62 +527,19 @@ export class HeroSectionComponent implements OnInit, OnDestroy {
   readonly arrowRightIcon = ArrowRight;
   readonly arrowDownIcon = ArrowDown;
   readonly crosshairIcon = Crosshair;
-  readonly resetIcon = RotateCcw;
   readonly resumeIcon = FileText;
 
   readonly phraseIndex = signal(0);
-  readonly activeOrbs = signal<SignalOrb[]>([]);
-  readonly lastHitText = signal('');
   readonly portraitFailed = signal(false);
 
-  private nextOrbId = 1;
-  private hitTimer: number | null = null;
   private rotateTimer: number | null = null;
-  private readonly orbLabels = ['LLM', 'RAG', 'VAD', 'SIP', 'API', 'SQL'];
-  private readonly orbTones: SignalOrb['tone'][] = ['amber', 'blue', 'violet', 'cyan', 'emerald'];
 
   ngOnInit(): void {
-    this.activeOrbs.set([
-      this.createOrb(24, 38),
-      this.createOrb(75, 62),
-    ]);
-
     if (isPlatformBrowser(this.platformId) && !this.motion.prefersReducedMotion()) {
       this.rotateTimer = window.setInterval(() => {
         this.phraseIndex.update((i) => (i + 1) % this.profile.heroHeadlines.length);
       }, 2800);
     }
-  }
-
-  catchOrb(orbId: number): void {
-    this.game.recordHeroOrbCatch();
-    this.lastHitText.set('+20 XP • Signal Linked');
-    if (this.hitTimer !== null) {
-      window.clearTimeout(this.hitTimer);
-    }
-    this.hitTimer = window.setTimeout(() => this.lastHitText.set(''), 1200);
-
-    this.activeOrbs.update((list) => {
-      const remaining = list.filter((o) => o.id !== orbId);
-      return [...remaining, this.createOrb()];
-    });
-  }
-
-  spawnNewOrb(): void {
-    this.activeOrbs.set([this.createOrb(), this.createOrb()]);
-  }
-
-  private createOrb(fixedX?: number, fixedY?: number): SignalOrb {
-    const id = this.nextOrbId++;
-    const xPct = fixedX ?? Math.round(22 + Math.random() * 56);
-    const yPct = fixedY ?? Math.round(28 + Math.random() * 48);
-    return {
-      id,
-      xPct,
-      yPct,
-      label: this.orbLabels[id % this.orbLabels.length],
-      tone: this.orbTones[id % this.orbTones.length],
-    };
   }
 
   scrollTo(event: Event, sectionId: string): void {
@@ -701,9 +548,6 @@ export class HeroSectionComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.hitTimer !== null) {
-      window.clearTimeout(this.hitTimer);
-    }
     if (this.rotateTimer !== null) {
       window.clearInterval(this.rotateTimer);
     }

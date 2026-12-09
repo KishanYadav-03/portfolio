@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { LucideAngularModule, MapPin, Globe, Layers, Cpu, CheckCircle2 } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
-import { GameStateService } from '../../core/services/game-state.service';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 
 @Component({
@@ -124,8 +123,8 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                 [class.orbit-node--active]="selectedId() === node.id"
                 [style.left.%]="node.leftPct"
                 [style.top.%]="node.topPct"
-                (click)="selectNode(node.id, true)"
-                (mouseenter)="selectNode(node.id, false)"
+                (click)="selectNode(node.id)"
+                (mouseenter)="selectNode(node.id)"
                 [attr.aria-pressed]="selectedId() === node.id"
               >
                 <span class="orbit-node-dot" [attr.data-accent]="node.accent"></span>
@@ -401,7 +400,6 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 })
 export class AboutSectionComponent {
   private readonly data = inject(PortfolioDataService);
-  private readonly game = inject(GameStateService);
 
   readonly profile = this.data.profile;
   readonly pinIcon = MapPin;
@@ -433,10 +431,7 @@ export class AboutSectionComponent {
       this.profile.orbitalNodes[0]
   );
 
-  selectNode(id: string, awardXp: boolean): void {
+  selectNode(id: string): void {
     this.selectedId.set(id);
-    if (awardXp) {
-      this.game.addXp(10);
-    }
   }
 }

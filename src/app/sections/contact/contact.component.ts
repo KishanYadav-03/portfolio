@@ -28,7 +28,6 @@ import {
   RefreshCw,
 } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
-import { GameStateService } from '../../core/services/game-state.service';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 import { MagneticDirective } from '../../shared/directives/magnetic.directive';
 
@@ -611,7 +610,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly fb = inject(FormBuilder);
   private readonly data = inject(PortfolioDataService);
-  private readonly game = inject(GameStateService);
 
   readonly contact = this.data.siteConfig.contact;
 
@@ -817,8 +815,6 @@ export class ContactSectionComponent implements OnChanges, OnDestroy {
       this.statusMessage.set('Incorrect anti-spam sum. Please answer the verification question.');
       return;
     }
-
-    this.game.unlockBadge('quest_ready');
 
     // Mode A: External HTTPS form endpoint (Web3Forms / Formspree) if configured
     if (this.contact.formEndpointUrl) {

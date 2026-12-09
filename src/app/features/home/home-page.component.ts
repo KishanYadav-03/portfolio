@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { MotionService } from '../../core/services/motion.service';
 import { SeoService } from '../../core/services/seo.service';
-import { GameStateService } from '../../core/services/game-state.service';
 import { ServiceItem } from '../../core/models/portfolio.models';
 import { HeroSectionComponent } from '../../sections/hero/hero.component';
 import { FeaturedDemoSectionComponent } from '../../sections/featured-demo/featured-demo.component';
@@ -63,7 +62,6 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly motion = inject(MotionService);
   private readonly seo = inject(SeoService);
-  private readonly game = inject(GameStateService);
 
   readonly selectedProjectType = signal<string | undefined>(undefined);
   private sectionObserver: IntersectionObserver | null = null;
@@ -83,7 +81,6 @@ export class HomePageComponent implements OnInit, AfterViewInit, OnDestroy {
         for (const entry of entries) {
           if (entry.isIntersecting && entry.target.id) {
             this.motion.setActiveSection(entry.target.id);
-            this.game.markSectionExplored(entry.target.id);
           }
         }
       },

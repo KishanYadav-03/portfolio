@@ -2,7 +2,6 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule, Network, ArrowUpRight, FolderGit2 } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
-import { GameStateService } from '../../core/services/game-state.service';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 
 @Component({
@@ -287,7 +286,6 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 })
 export class TechnologyStackSectionComponent {
   private readonly data = inject(PortfolioDataService);
-  private readonly game = inject(GameStateService);
 
   readonly categories = this.data.technologies;
   readonly networkIcon = Network;
@@ -318,7 +316,6 @@ export class TechnologyStackSectionComponent {
 
   selectTechByName(name: string): void {
     this.selectedName.set(name);
-    this.game.unlockBadge('crafter');
   }
 
   isConnected(name: string): boolean {

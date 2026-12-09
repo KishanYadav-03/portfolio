@@ -10,7 +10,6 @@ import {
   Activity,
   AudioWaveform,
 } from 'lucide-angular';
-import { GameStateService } from '../../core/services/game-state.service';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 
 type ArchModeId = 'voice' | 'rag' | 'agentic' | 'fullstack';
@@ -1006,8 +1005,6 @@ const ARCHITECTURE_MODES: ArchMode[] = [
   ],
 })
 export class ArchitectureSectionComponent implements OnDestroy {
-  private readonly game = inject(GameStateService);
-
   readonly modes = ARCHITECTURE_MODES;
   readonly cpuIcon = Cpu;
   readonly playIcon = Play;
@@ -1147,7 +1144,6 @@ export class ArchitectureSectionComponent implements OnDestroy {
     const endId = window.setTimeout(() => {
       this.signalStep.set(nodes.length);
       this.signalRunning.set(false);
-      this.game.unlockBadge('signal_runner');
     }, nodes.length * 240 + 180);
     this.timers.push(endId);
   }

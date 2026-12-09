@@ -26,7 +26,6 @@ import {
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
 import { SeoService } from '../../core/services/seo.service';
 import { MotionService } from '../../core/services/motion.service';
-import { GameStateService } from '../../core/services/game-state.service';
 import { Project, ServiceItem } from '../../core/models/portfolio.models';
 import { ProjectMockupComponent } from '../../shared/components/project-mockup/project-mockup.component';
 import { VideoPlayerComponent } from '../../shared/components/video-player/video-player.component';
@@ -698,7 +697,6 @@ export class CaseStudyPageComponent implements OnInit {
   private readonly data = inject(PortfolioDataService);
   private readonly seo = inject(SeoService);
   private readonly motion = inject(MotionService);
-  private readonly game = inject(GameStateService);
 
   readonly arrowLeftIcon = ArrowLeft;
   readonly arrowRightIcon = ArrowRight;
@@ -735,7 +733,6 @@ export class CaseStudyPageComponent implements OnInit {
       this.motion.scrollToTarget(0);
 
       if (found) {
-        this.game.unlockBadge('mission_explorer');
         this.seo.updatePageMeta({
           title: `${found.title} | ${this.data.profile.name}`,
           description: found.overview,

@@ -1,5 +1,4 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { GameStateService } from '../../core/services/game-state.service';
 import { ArchitectureSectionComponent } from './architecture.component';
 
 describe('ArchitectureSectionComponent', () => {
@@ -41,7 +40,7 @@ describe('ArchitectureSectionComponent', () => {
 
     tick(3000);
     expect(component.signalRunning()).toBeFalse();
-    expect(TestBed.inject(GameStateService).unlockedBadgeIds()).toContain('signal_runner');
+    expect(component.signalStep()).toBe(component.activeMode().nodes.length);
     fixture.destroy();
   }));
 });
