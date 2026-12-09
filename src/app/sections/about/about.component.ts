@@ -1,6 +1,5 @@
-
 import { Component, computed, inject, signal } from '@angular/core';
-import { LucideAngularModule, MapPin, Globe, Layers, Cpu } from 'lucide-angular';
+import { LucideAngularModule, MapPin, Globe, Layers, Cpu, CheckCircle2 } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
 import { GameStateService } from '../../core/services/game-state.service';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
@@ -12,11 +11,11 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   template: `
     <section id="about" class="section-block about-section" aria-labelledby="about-heading">
       <div class="site-container about-grid">
-        <!-- Editorial Biography & Principal Profile -->
+        <!-- Editorial Biography & Supporting Highlights -->
         <div class="about-copy" appReveal>
           <div class="flex flex-wrap items-center gap-3">
             <span class="section-kicker">{{ profile.aboutLabel }}</span>
-            <span class="quest-badge">INTERACTIVE DISCIPLINE MAP</span>
+            <span class="quest-badge">{{ profile.experienceLabel }}</span>
           </div>
 
           <h2 id="about-heading" class="heading-section mt-4">
@@ -30,15 +29,26 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
             }
           </div>
 
-          <!-- Principal Identity Strip -->
+          <!-- Six Engineering Focus Highlights (Section 10) -->
+          <ul class="highlights-grid mt-7" role="list">
+            @for (highlight of profile.aboutHighlights; track highlight) {
+              <li class="highlight-item">
+                <lucide-icon [img]="checkIcon" class="w-4 h-4 text-blue-600 shrink-0" aria-hidden="true" />
+                <span>{{ highlight }}</span>
+              </li>
+            }
+          </ul>
+
+          <!-- Principal Identity Strip (Gracefully hides broken/unconfigured portrait) -->
           <div class="engineer-strip mt-8">
             <div class="engineer-avatar">
-              @if (profile.photoUrl) {
+              @if (profile.photoUrl && !photoFailed()) {
                 <img
                   [src]="profile.photoUrl"
                   [alt]="profile.photoAlt ?? profile.name"
                   class="w-full h-full object-cover"
                   loading="lazy"
+                  (error)="photoFailed.set(true)"
                 />
               } @else {
                 <div class="avatar-emblem" aria-hidden="true">
@@ -52,7 +62,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                 <div class="font-display font-semibold text-slate-950 text-base tracking-tight">
                   {{ profile.name }}
                 </div>
-                <span class="studio-pill">Principal AI &amp; Systems Architect</span>
+                <span class="studio-pill">{{ profile.experienceLabel }}</span>
               </div>
               <div class="text-sm text-slate-600 mt-0.5">{{ profile.title }}</div>
               <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-2.5 text-xs font-mono-tech text-slate-500">
@@ -62,7 +72,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                 </span>
                 <span class="inline-flex items-center gap-1.5">
                   <lucide-icon [img]="globeIcon" class="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
-                  Remote Global Delivery
+                  {{ profile.workingModel }}
                 </span>
               </div>
             </div>
@@ -76,7 +86,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
               Engineering Core • Select A Discipline
             </span>
             <span class="font-mono-tech text-[11px] text-blue-600 font-medium">
-              +10 XP / Node
+              Optional Explorer
             </span>
           </div>
 
@@ -130,8 +140,8 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
                 <lucide-icon [img]="layersIcon" class="w-4 h-4 text-blue-600" aria-hidden="true" />
                 {{ activeNode().label }}
               </span>
-              <span class="font-mono-tech text-[10px] font-medium uppercase tracking-[0.14em] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/80">
-                Production Active
+              <span class="font-mono-tech text-[10px] font-medium uppercase tracking-[0.14em] text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/80">
+                Core Discipline
               </span>
             </div>
             <p class="text-sm text-slate-600 mt-2 mb-0 leading-relaxed">
@@ -145,7 +155,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   styles: [
     `
       .about-section {
-        background: var(--color-bg);
+        background: var(--color-bg-primary);
       }
 
       .about-grid {
@@ -172,6 +182,30 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         }
       }
 
+      .highlights-grid {
+        list-style: none;
+        padding: 0;
+        margin: 1.5rem 0 0;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.6rem 1.25rem;
+      }
+
+      @media (min-width: 640px) {
+        .highlights-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .highlight-item {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #1e293b;
+      }
+
       .engineer-strip {
         display: flex;
         align-items: center;
@@ -185,11 +219,11 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 
       .engineer-avatar {
         position: relative;
-        width: 52px;
-        height: 52px;
+        width: 54px;
+        height: 54px;
         border-radius: 12px;
         overflow: hidden;
-        border: 1px solid rgba(37, 99, 235, 0.18);
+        border: 1px solid rgba(37, 99, 235, 0.2);
         background: linear-gradient(135deg, #eff6ff, #f5f3ff);
         display: grid;
         place-items: center;
@@ -211,19 +245,19 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         width: 7px;
         height: 7px;
         border-radius: 9999px;
-        background: #10b981;
+        background: #059669;
         box-shadow: 0 0 0 2px #ffffff;
       }
 
       .studio-pill {
         font-family: var(--font-mono);
         font-size: 0.65rem;
-        font-weight: 500;
+        font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
         color: #2563eb;
-        background: rgba(37, 99, 235, 0.07);
-        padding: 0.2rem 0.55rem;
+        background: rgba(37, 99, 235, 0.08);
+        padding: 0.2rem 0.58rem;
         border-radius: 9999px;
       }
 
@@ -231,7 +265,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         position: relative;
         padding: 1.65rem;
         border-radius: var(--radius-lg);
-        background: rgba(255, 255, 255, 0.72);
+        background: rgba(255, 255, 255, 0.78);
         backdrop-filter: blur(12px);
         border: 1px solid var(--color-border);
         box-shadow: var(--shadow-md);
@@ -258,7 +292,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         position: absolute;
         inset: 18%;
         border-radius: 9999px;
-        background: radial-gradient(circle, rgba(37, 99, 235, 0.09) 0%, rgba(109, 40, 217, 0.04) 55%, transparent 72%);
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.09) 0%, rgba(79, 70, 229, 0.04) 55%, transparent 72%);
         pointer-events: none;
       }
 
@@ -374,8 +408,10 @@ export class AboutSectionComponent {
   readonly globeIcon = Globe;
   readonly layersIcon = Layers;
   readonly cpuIcon = Cpu;
+  readonly checkIcon = CheckCircle2;
 
   readonly selectedId = signal(this.profile.orbitalNodes[2]?.id ?? 'ai');
+  readonly photoFailed = signal(false);
 
   readonly positionedNodes = this.profile.orbitalNodes.map((node, index, list) => {
     const angle = ((index / list.length) * Math.PI * 2) - Math.PI / 2;

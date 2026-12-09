@@ -14,7 +14,7 @@
 }
 
 .glass-panel {
-  background: rgba(255, 253, 248, 0.9);
+  background: rgba(255, 255, 255, 0.9);
   border: 1px solid var(--color-border-subtle);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -28,13 +28,16 @@
   padding: 0.3rem 0.68rem;
   border-radius: var(--radius-full);
   background: rgba(15, 23, 42, 0.035);
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.09);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 500;
   color: var(--color-text-secondary);
   white-space: nowrap;
-  transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease, background var(--duration-fast) ease;
+  transition:
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    background var(--duration-fast) ease;
 
   &:hover {
     border-color: rgba(37, 99, 235, 0.35);
@@ -58,27 +61,28 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   border: 1px solid var(--color-ink);
-  box-shadow: 0 8px 22px rgba(23, 35, 31, 0.14);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
   cursor: pointer;
   text-decoration: none;
   transition:
     transform var(--duration-fast) var(--ease-out-expo),
     box-shadow var(--duration-base) ease,
+    border-color var(--duration-fast) ease,
     background var(--duration-fast) ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     transform: translateY(-2px);
     background: var(--color-accent-primary);
     border-color: var(--color-accent-primary);
-    box-shadow: 0 12px 28px rgba(201, 86, 56, 0.24);
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.26);
   }
 
-  &:active {
+  &:active:not(:disabled) {
     transform: translateY(0);
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.58;
     cursor: not-allowed;
     transform: none;
   }
@@ -104,12 +108,13 @@
   transition:
     border-color var(--duration-fast) ease,
     background var(--duration-fast) ease,
+    box-shadow var(--duration-base) ease,
     transform var(--duration-fast) var(--ease-out-expo);
 
   &:hover {
     transform: translateY(-2px);
     background: #f8fafc;
-    border-color: rgba(201, 86, 56, 0.45);
+    border-color: rgba(37, 99, 235, 0.4);
     box-shadow: var(--shadow-md);
   }
 
@@ -122,14 +127,14 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.24rem 0.62rem;
+  padding: 0.24rem 0.65rem;
   border-radius: var(--radius-full);
-  background: rgba(201, 86, 56, 0.08);
-  border: 1px solid rgba(201, 86, 56, 0.2);
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.2);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 600;
-  color: #9f3f2a;
+  color: #1d4ed8;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -151,16 +156,4 @@
   &:focus {
     top: 1rem;
   }
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }

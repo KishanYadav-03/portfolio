@@ -21,7 +21,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--color-accent-cyan);
+  color: var(--color-accent-primary);
 }
 
 .section-kicker::before {
@@ -29,15 +29,15 @@
   display: inline-block;
   width: 20px;
   height: 1.5px;
-  background: var(--color-accent-cyan);
+  background: var(--color-accent-primary);
 }
 
 .heading-hero {
   font-family: var(--font-display);
   font-size: var(--text-hero);
   font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.04em;
+  line-height: 1.04;
+  letter-spacing: -0.036em;
   color: var(--color-text-primary);
 }
 
@@ -45,8 +45,8 @@
   font-family: var(--font-display);
   font-size: var(--text-3xl);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.032em;
+  line-height: 1.09;
+  letter-spacing: -0.03em;
   color: var(--color-text-primary);
 }
 
@@ -54,8 +54,8 @@
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: 600;
-  line-height: 1.16;
-  letter-spacing: -0.025em;
+  line-height: 1.18;
+  letter-spacing: -0.022em;
   color: var(--color-text-primary);
 }
 
@@ -83,7 +83,10 @@
 }
 
 .text-gradient {
-  color: var(--color-accent-primary);
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .text-accent-cobalt {

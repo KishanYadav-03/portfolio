@@ -9,7 +9,7 @@ describe('ArchitectureSectionComponent', () => {
     }).compileComponents();
   });
 
-  it('should switch between Voice Agent, RAG, and Full-Stack modes and update selected node', () => {
+  it('should switch between Voice AI, RAG, Agentic AI, and Backend simulators and update selected node', () => {
     const fixture = TestBed.createComponent(ArchitectureSectionComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -21,6 +21,14 @@ describe('ArchitectureSectionComponent', () => {
 
     component.selectNode('vectordb');
     expect(component.selectedNode().label).toBe('Vector Database');
+
+    component.selectMode('agentic');
+    expect(component.activeModeId()).toBe('agentic');
+    expect(component.selectedNode().label).toBe('User Request');
+
+    component.selectMode('fullstack');
+    expect(component.activeModeId()).toBe('fullstack');
+    expect(component.selectedNode().label).toBe('API Gateway');
   });
 
   it('should complete the local signal simulation without a backend request', fakeAsync(() => {

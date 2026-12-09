@@ -1,6 +1,5 @@
-
 import { Component, inject } from '@angular/core';
-import { LucideAngularModule, ArrowUpRight, Handshake } from 'lucide-angular';
+import { LucideAngularModule, ArrowUpRight, Handshake, Quote } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
 import { MotionService } from '../../core/services/motion.service';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
@@ -14,14 +13,18 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       <div class="site-container">
         <div class="eng-header" appReveal>
           <div>
-            <span class="section-kicker">08 / ENGAGEMENT MODELS</span>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="section-kicker">10 / COLLABORATION</span>
+              <span class="quest-badge">{{ profile.availabilityLabel }}</span>
+            </div>
             <h2 id="engagement-heading" class="heading-section mt-4">
-              Flexible Ways to <span class="text-accent-muted">Collaborate.</span>
+              Great Products Start With <span class="text-accent-cobalt">Great Conversations.</span>
             </h2>
           </div>
           <p class="text-lead max-w-xl m-0">
-            Structured around your stage, scope clarity, and engineering velocity — tailored
-            per engagement after reviewing your requirements.
+            Whether you are building a new product, improving an existing application or exploring
+            how AI can transform your business workflows, I am open to discussing meaningful
+            engineering collaborations.
           </p>
         </div>
 
@@ -47,6 +50,21 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
           }
         </div>
 
+        <!-- Configurable Genuine Testimonials Band (hidden cleanly when empty) -->
+        @if (testimonials.length) {
+          <div class="testimonials-grid mt-12" appReveal>
+            @for (item of testimonials; track item.id) {
+              <blockquote class="testimonial-card">
+                <lucide-icon [img]="quoteIcon" class="w-5 h-5 text-blue-600 mb-3" aria-hidden="true" />
+                <p class="text-sm text-slate-700 leading-relaxed m-0">"{{ item.quote }}"</p>
+                <footer class="mt-4 pt-3 border-t border-slate-100 text-xs font-mono-tech text-slate-500">
+                  {{ item.author }} • {{ item.role }}{{ item.organization ? ', ' + item.organization : '' }}
+                </footer>
+              </blockquote>
+            }
+          </div>
+        }
+
         <div class="eng-cta-bar mt-8" appReveal>
           <div class="flex items-center gap-4">
             <span class="eng-cta-icon">
@@ -54,15 +72,15 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
             </span>
             <div>
               <div class="font-display font-semibold text-slate-950">
-                Not sure which collaboration model fits best?
+                Let's build something impactful together.
               </div>
               <p class="text-sm text-slate-600 m-0">
-                Share your goals and timeline — we can align on the right scope and format.
+                Share your goals and product context — we can align on scope, architecture, and next steps.
               </p>
             </div>
           </div>
           <a href="#contact" (click)="scrollToContact($event)" class="btn-primary shrink-0">
-            <span>Discuss Your Requirements</span>
+            <span>Let's Connect</span>
             <lucide-icon [img]="arrowIcon" class="w-4 h-4" aria-hidden="true" />
           </a>
         </div>
@@ -72,7 +90,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   styles: [
     `
       .engagement-section {
-        background: var(--color-bg-secondary);
+        background: var(--color-bg-primary);
       }
 
       .eng-header {
@@ -92,7 +110,12 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .eng-grid {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 0 clamp(2rem, 5vw, 5rem);
+        gap: 1px;
+        background: var(--color-border);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
       }
 
       @media (min-width: 768px) {
@@ -101,12 +124,22 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         }
       }
 
+      @media (min-width: 1180px) {
+        .eng-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
       .eng-row {
         display: flex;
         flex-direction: column;
-        min-width: 0;
-        padding: 1.65rem 0 1.8rem;
-        border-top: 1px solid var(--color-border-medium);
+        padding: clamp(1.5rem, 2.8vw, 2rem);
+        background: #ffffff;
+        transition: background 180ms ease;
+
+        &:hover {
+          background: #fcfdff;
+        }
       }
 
       .eng-top {
@@ -120,17 +153,32 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         font-family: var(--font-mono);
         font-size: 0.67rem;
         font-weight: 500;
-        color: #9f3f2a;
-        padding: 0;
-        border-radius: 0;
-        background: transparent;
-        border: 0;
+        color: #1d4ed8;
+        padding: 0.22rem 0.65rem;
+        border-radius: 9999px;
+        background: rgba(37, 99, 235, 0.07);
+        border: 1px solid rgba(37, 99, 235, 0.14);
       }
 
       .eng-foot {
         margin-top: auto;
         padding-top: 0.9rem;
-        border-top: 1px solid rgba(23, 35, 31, 0.1);
+        border-top: 1px solid rgba(15, 23, 42, 0.06);
+      }
+
+      .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.25rem;
+      }
+
+      .testimonial-card {
+        margin: 0;
+        padding: 1.5rem;
+        border-radius: var(--radius-lg);
+        background: #ffffff;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
       }
 
       .eng-cta-bar {
@@ -138,8 +186,11 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         flex-direction: column;
         align-items: flex-start;
         gap: 1.25rem;
-        padding: 1.5rem 0 0;
-        border-top: 1px solid var(--color-border-medium);
+        padding: 1.5rem 1.75rem;
+        border-radius: var(--radius-lg);
+        background: #ffffff;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-sm);
 
         @media (min-width: 768px) {
           flex-direction: row;
@@ -152,17 +203,11 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         width: 42px;
         height: 42px;
         border-radius: 11px;
-        background: rgba(201, 86, 56, 0.08);
-        border: 1px solid rgba(201, 86, 56, 0.16);
+        background: rgba(37, 99, 235, 0.08);
+        border: 1px solid rgba(37, 99, 235, 0.16);
         display: grid;
         place-items: center;
         flex-shrink: 0;
-      }
-
-      @media (max-width: 767px) {
-        .eng-grid {
-          grid-template-columns: 1fr;
-        }
       }
     `,
   ],
@@ -171,9 +216,12 @@ export class EngagementSectionComponent {
   private readonly data = inject(PortfolioDataService);
   private readonly motion = inject(MotionService);
 
+  readonly profile = this.data.profile;
   readonly models = this.data.engagementModels;
+  readonly testimonials = this.data.testimonials;
   readonly arrowIcon = ArrowUpRight;
   readonly handshakeIcon = Handshake;
+  readonly quoteIcon = Quote;
 
   scrollToContact(event: Event): void {
     event.preventDefault();

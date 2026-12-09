@@ -2,76 +2,86 @@ import { Profile } from '../core/models/portfolio.models';
 
 /**
  * Centralized profile content.
- * Edit this file to update name, titles, biography, photo URL, and credibility strip.
+ * Edit this file to update name, positioning, biography, photo URL, and credibility strip.
  */
 export const PROFILE_DATA: Profile = {
   name: 'Kishan Kumar Yadav',
-  monogram: 'KY',
-  title: 'Full-Stack Software Developer & AI Engineer',
-  alternativeTitle: 'AI & Full-Stack Development Partner',
+  monogram: 'Kishan Kumar Yadav',
+  title: 'Senior Full-Stack Developer & AI Engineer',
+  alternativeTitle: 'AI & Full-Stack Engineering Specialist',
+  experienceLabel: '5+ Years Experience',
   location: 'India',
-  workingModel: 'Remote collaboration with international clients',
-  availabilityLabel: 'Available for remote product engineering & AI integration',
-  // Set `photoUrl` (e.g. 'assets/images/profile.webp') when ready to display a portrait photo.
+  workingModel: 'International remote engineering collaboration',
+  availabilityLabel: 'Open to meaningful collaborations',
+  // Set `photoUrl` (e.g. 'assets/images/profile/kishan-portrait.webp') when supplying a real portrait.
   photoUrl: undefined,
-  photoAlt: 'Kishan Kumar Yadav — Full-Stack Software Developer & AI Engineer',
+  photoAlt: 'Kishan Kumar Yadav — Senior Full-Stack Developer & AI Engineer',
   heroLabel: 'FULL-STACK ENGINEERING × ARTIFICIAL INTELLIGENCE',
+  heroMainHeadline: 'I Build Intelligent Software That Solves Real Business Problems.',
   heroHeadlines: [
     'I Build Software.',
     'I Engineer Intelligence.',
     'I Automate Possibilities.',
   ],
   heroSupportingText:
-    'I help startups, agencies and businesses build intelligent software products, AI voice agents, scalable web applications and automation systems that solve real business problems.',
-  aboutLabel: '01 / THE ENGINEER',
-  aboutHeading: ['More Than Code.', 'Built Around Solutions.'],
+    'Full-Stack Developer & AI Engineer with 5+ years of experience building scalable SaaS platforms, enterprise applications, AI voice agents, RAG chatbots and intelligent business automation solutions.',
+  aboutLabel: '02 / ABOUT',
+  aboutHeading: ['Engineering Software.', 'Building Intelligence.'],
   aboutParagraphs: [
-    "I'm a Full-Stack Software Developer and AI Engineer focused on building software applications and AI-powered business solutions.",
-    'My expertise spans frontend development, backend engineering, database architecture, artificial intelligence integration and real-time communication systems.',
-    'I specialize in AI voice agents, RAG-based chatbots, intelligent automation workflows, SaaS platforms and custom web applications.',
-    'I work with startups, software development agencies and businesses looking for reliable technical support, custom product development and AI integration.',
-    'From requirements and system architecture to development and deployment, I can manage the complete software development lifecycle.',
+    'I am a software engineer who enjoys solving complex business problems through technology. My experience spans traditional enterprise applications, modern full-stack development and advanced AI-powered systems.',
+    'Over 5+ years of software engineering, I have evolved from building database-driven applications and backend systems to designing scalable SaaS products, real-time communication platforms, retrieval-augmented generation pipelines and intelligent automation workflows.',
+    'I approach software development with a strong focus on architecture, maintainability, performance and practical business outcomes.',
+  ],
+  aboutHighlights: [
+    'Product-oriented engineering',
+    'Scalable backend architecture',
+    'Intelligent AI integration',
+    'Real-time system development',
+    'Database design and optimization',
+    'End-to-end application delivery',
   ],
   credibilityStrip: [
-    { label: 'End-to-End', detail: 'Product Development' },
-    { label: 'AI + Full Stack', detail: 'Engineering Expertise' },
-    { label: 'Remote', detail: 'International Collaboration' },
+    { label: '5+ Years', detail: 'Professional Software Experience' },
+    { label: 'Full-Stack Engineering', detail: 'Web, SaaS & Enterprise Apps' },
+    { label: 'AI & LLM Systems', detail: 'RAG, Tool Calling & Agents' },
+    { label: 'Real-Time Voice AI', detail: 'Asterisk, SIP, STT & TTS' },
+    { label: 'End-to-End Delivery', detail: 'Architecture to Deployment' },
   ],
   orbitalNodes: [
     {
       id: 'frontend',
       label: 'Frontend',
-      summary: 'Responsive Angular & TypeScript interfaces built for clarity, speed and conversion.',
+      summary: 'Responsive Angular & TypeScript interfaces engineered for clarity, speed, and enterprise scale.',
       accent: 'primary',
     },
     {
       id: 'backend',
       label: 'Backend',
-      summary: 'Maintainable APIs, orchestration layers and modular services in Python & Node.js.',
+      summary: 'Maintainable Python & Node.js services, REST APIs, auth layers, and async background queues.',
       accent: 'cyan',
     },
     {
       id: 'ai',
       label: 'AI Systems',
-      summary: 'Voice agents, RAG pipelines, LLM tool calling and agentic business workflows.',
+      summary: 'AI voice agents, RAG pipelines, LangGraph orchestration, and deterministic tool execution.',
       accent: 'secondary',
     },
     {
       id: 'databases',
       label: 'Databases',
-      summary: 'Relational schemas, Redis caching and vector stores designed for scale.',
+      summary: 'Normalized MySQL & PostgreSQL schemas paired with Redis caches and FAISS/Chroma vector stores.',
       accent: 'primary',
     },
     {
       id: 'realtime',
       label: 'Real-Time',
-      summary: 'WebSockets, SIP/Asterisk telephony, VAD and streaming speech recognition.',
+      summary: 'Asterisk/SIP telephony, AudioSocket streaming, WebSockets, VAD, and live bilingual speech AI.',
       accent: 'cyan',
     },
     {
       id: 'infrastructure',
-      label: 'Infrastructure',
-      summary: 'Dockerized services, Linux environments, async workers and clean deployments.',
+      label: 'Architecture',
+      summary: 'Modular multi-role systems, container workflows, Linux servers, and production deployment.',
       accent: 'secondary',
     },
   ],

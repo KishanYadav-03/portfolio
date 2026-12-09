@@ -1,228 +1,198 @@
-import { Industry, ProcessStage, EngagementModel } from '../core/models/portfolio.models';
+import {
+  EngagementModel,
+  Industry,
+  ProcessStage,
+  TestimonialItem,
+} from '../core/models/portfolio.models';
 
 /**
- * Industries & potential business applications (explicitly framed as capabilities,
- * without implying completed client engagements in every sector).
+ * Industries & business applications (Section 17).
+ * Explicitly distinguishes sectors with demonstrated project implementations
+ * from proposed architectural use cases.
  */
 export const INDUSTRIES_DATA: Industry[] = [
   {
     id: 'healthcare',
     name: 'Healthcare',
-    headline: 'Streamlined patient intake and appointment coordination',
+    evidenceLevel: 'Demonstrated Project Work',
+    headline: 'Hospital management workflows and spoken appointment coordination',
     description:
-      'Automate routine appointment enquiries, department routing, and patient follow-ups while keeping staff handoff seamless.',
+      'Engineered multi-role hospital administration platforms alongside prototype conversational appointment booking assistants with clean clinical escalation paths.',
     applications: [
-      'Voice-guided appointment booking & rescheduling',
-      'Patient enquiry automation & FAQ triage',
-      'Multilingual front-desk call assistance',
+      'Appointment automation & schedule availability matching',
+      'Multi-role hospital & patient management portals',
+      'Doctor roster, department & reception desk workflows',
+      'AI-powered front-desk enquiry assistance (demonstration flow)',
     ],
-    workflowPreview: ['Patient Call', 'Intent & Dept Match', 'Slot Check', 'Confirmed / Staff Handoff'],
-  },
-  {
-    id: 'real-estate',
-    name: 'Real Estate',
-    headline: 'Responsive lead qualification and property enquiry routing',
-    description:
-      'Capture inbound buyer or tenant interest immediately, qualify budget and location preferences, and schedule viewings automatically.',
-    applications: [
-      '24/7 inbound lead qualification over chat and voice',
-      'Automated property-detail lookup via RAG',
-      'Scheduled follow-ups & CRM sync',
-    ],
-    workflowPreview: ['Property Enquiry', 'Budget & Area Qualification', 'RAG Listing Match', 'Viewing Booked'],
-  },
-  {
-    id: 'ecommerce',
-    name: 'E-Commerce',
-    headline: 'Conversational order support and catalog assistance',
-    description:
-      'Connect storefronts and order APIs to intelligent assistants that answer product questions and resolve routine status requests.',
-    applications: [
-      'Order status & return policy assistants',
-      'Catalog-aware product Q&A chatbots',
-      'Automated post-purchase follow-ups',
-    ],
-    workflowPreview: ['Customer Question', 'Catalog / Order API', 'Grounded Answer', 'Ticket Escalation'],
-  },
-  {
-    id: 'fintech',
-    name: 'Fintech',
-    headline: 'Structured document workflows and policy-grounded support',
-    description:
-      'Build secure full-stack portals, audit-friendly APIs, and retrieval assistants grounded strictly in approved policy documentation.',
-    applications: [
-      'Policy & compliance knowledge assistants',
-      'Role-based operational dashboards',
-      'Document parsing & verification pipelines',
-    ],
-    workflowPreview: ['Policy Query', 'Scoped Vector Search', 'Cited Answer', 'Audit Log Stored'],
+    workflowPreview: ['Patient Call / Portal', 'Dept & Slot Match', 'Booking / EMR Record', 'Staff Handoff'],
   },
   {
     id: 'contact-centres',
-    name: 'Contact Centres',
-    headline: 'Voice automation, diarized transcription & QA insights',
+    name: 'Contact Centers',
+    evidenceLevel: 'Demonstrated Project Work',
+    headline: 'Conversational telephony, diarized transcription & automated QA',
     description:
-      'Combine Asterisk/SIP voice agents with automated call transcription and quality scoring across high-volume call workflows.',
+      'Combine programmable Asterisk SIP voice agents with asynchronous Hindi/English speech transcription and structured quality audit scorecards.',
     applications: [
-      'Inbound / outbound AI voice handling',
-      'Speaker-separated call transcription',
-      'Automated QA scorecards & PDF reporting',
+      'AI voice agents for inbound & outbound routing',
+      'Speaker-separated call transcription (EN / HI)',
+      'Automated QA rubric scoring & PDF reporting',
+      'Tier-1 customer support automation with warm handoff',
     ],
-    workflowPreview: ['Call Recording / Live SIP', 'Diarized STT', 'QA Rubric Scoring', 'Insights Dashboard'],
-  },
-  {
-    id: 'ai-agencies',
-    name: 'AI Automation Agencies',
-    headline: 'Reliable engineering bandwidth for custom client builds',
-    description:
-      'Partner on white-label voice agents, custom RAG backends, and polished frontend portals that go beyond no-code prototypes.',
-    applications: [
-      'White-label full-stack & AI engineering',
-      'Custom FastAPI / LangGraph agent backends',
-      'Production telephony & Asterisk integration',
-    ],
-    workflowPreview: ['Agency Brief', 'Architecture & Build', 'White-Label Delivery', 'Handover Docs'],
-  },
-  {
-    id: 'software-agencies',
-    name: 'Software Agencies',
-    headline: 'Dedicated full-stack & AI integration specialist support',
-    description:
-      'Extend your delivery team with an engineer fluent in Angular, Node.js, Python, databases, and applied generative AI.',
-    applications: [
-      'Feature & module ownership in Angular / Node.js',
-      'Adding AI capabilities to existing client apps',
-      'API architecture & performance refactoring',
-    ],
-    workflowPreview: ['Spec Alignment', 'Sprint Execution', 'Code Review & Tests', 'Production Release'],
+    workflowPreview: ['Live SIP / Audio', 'VAD & Diarized STT', 'AI Agent / QA Rubric', 'Audit Insights'],
   },
   {
     id: 'saas-startups',
-    name: 'SaaS Startups',
-    headline: 'Zero-to-one MVP engineering and AI product differentiation',
+    name: 'SaaS & Startups',
+    evidenceLevel: 'Potential Use-Case Blueprint',
+    headline: 'Zero-to-one product engineering and practical AI differentiation',
     description:
-      'Take your product from concept and architecture to a clean, maintainable SaaS application ready for real users.',
+      'Architect multi-role web applications, clean API foundations, and embedded RAG or conversational capabilities designed to scale beyond an initial prototype.',
     applications: [
-      'End-to-end SaaS MVP development',
-      'Multi-tenant APIs & RBAC dashboards',
-      'Embedded AI workflows & voice features',
+      'Structured MVP & product architecture',
+      'Multi-role Angular + FastAPI / Node.js portals',
+      'Embedded AI workflows & tool-calling integrations',
+      'Scalable backend & async job queue design',
     ],
-    workflowPreview: ['Product Scope', 'System Design', 'Iterative Build', 'Launch Ready'],
+    workflowPreview: ['Product Architecture', 'Typed API & RBAC', 'AI Feature Layer', 'Production Release'],
   },
   {
-    id: 'recruitment',
-    name: 'Recruitment',
-    headline: 'Automated candidate screening and interview scheduling',
+    id: 'enterprise',
+    name: 'Enterprise Businesses',
+    evidenceLevel: 'Demonstrated Project Work',
+    headline: 'Governed internal portals, quality audits & private knowledge assistants',
     description:
-      'Reduce coordinator bottlenecks with structured intake conversations, resume parsing, and automated scheduling flows.',
+      'Replace fragmented spreadsheets and internal knowledge bottlenecks with auditable operational software, role permissions, and grounded RAG assistants.',
     applications: [
-      'Initial screening call / chat workflows',
-      'Candidate FAQ & role-detail assistants',
-      'Structured summary generation for recruiters',
+      'Workflow automation & configurable audit forms',
+      'Internal knowledge assistants (cloud or local Ollama)',
+      'Multi-location administrative dashboards',
+      'Automated PDF reporting & record-locking flows',
     ],
-    workflowPreview: ['Candidate Outreach', 'Screening Questions', 'Summary Extracted', 'Recruiter Review'],
+    workflowPreview: ['Internal Data / Docs', 'RBAC & Vector Index', 'Audited Workflow', 'PDF / Dashboard'],
   },
   {
-    id: 'education',
-    name: 'Education',
-    headline: 'Course-grounded study assistants and admissions support',
+    id: 'professional-services',
+    name: 'Professional Services',
+    evidenceLevel: 'Potential Use-Case Blueprint',
+    headline: 'Intelligent document retrieval and client workflow portals',
     description:
-      'Help institutions and ed-tech platforms answer admissions enquiries and organize curriculum materials into interactive assistants.',
+      'Help advisory, legal-ops, and agency teams extract answers from large document libraries and automate client intake or operational reporting.',
     applications: [
-      'Admissions & syllabus RAG assistants',
-      'Student enquiry voice & chat automation',
-      'Administrative portals & reporting',
+      'Document parsing & semantic search pipelines',
+      'Grounded knowledge retrieval with source snippets',
+      'AI-assisted intake & qualification workflows',
+      'Custom client dashboards & reporting portals',
     ],
-    workflowPreview: ['Student Query', 'Curriculum Index', 'Guided Explanation', 'Advisor Handoff'],
+    workflowPreview: ['Client Documents', 'Parsing & Chunking', 'Semantic Retrieval', 'Verified Brief'],
   },
 ];
 
+/**
+ * Six-stage engineering and delivery methodology (Section 18).
+ */
 export const PROCESS_STAGES: ProcessStage[] = [
   {
     step: '01',
     title: 'Discovery',
-    description: 'Understand the business problem, requirements and desired outcomes.',
-    deliverable: 'Clear scope & success criteria',
+    description:
+      'Understand the business requirements, existing systems, constraints and expected outcomes.',
+    deliverable: 'Aligned scope & technical goals',
   },
   {
     step: '02',
     title: 'Architecture',
-    description: 'Design the technical solution, integrations and development plan.',
-    deliverable: 'System blueprint & data flow',
+    description:
+      'Design the application architecture, database structure, APIs, integrations and technical approach.',
+    deliverable: 'System blueprint & data model',
   },
   {
     step: '03',
-    title: 'Prototype',
-    description: 'Build an initial working version to validate requirements.',
-    deliverable: 'Interactive milestone build',
+    title: 'Development',
+    description:
+      'Implement the solution using modular, maintainable and scalable engineering practices.',
+    deliverable: 'Modular full-stack & AI codebase',
   },
   {
     step: '04',
-    title: 'Development',
-    description: 'Implement the complete application and required integrations.',
-    deliverable: 'Full-stack & AI codebase',
+    title: 'Validation',
+    description:
+      'Perform functional testing, integration testing, performance checks and user acceptance validation.',
+    deliverable: 'Verified integration & test suite',
   },
   {
     step: '05',
-    title: 'Testing',
-    description: 'Validate functionality, performance and user experience.',
-    deliverable: 'Verified build & edge-case checks',
+    title: 'Deployment',
+    description:
+      'Prepare the application for deployment, configure environments and establish operational requirements.',
+    deliverable: 'Configured runtime & handover',
   },
   {
     step: '06',
-    title: 'Delivery',
-    description: 'Deploy the solution, provide documentation and complete the agreed handover.',
-    deliverable: 'Deployment & technical docs',
+    title: 'Optimization',
+    description:
+      'Improve reliability, performance, maintainability and user experience based on feedback.',
+    deliverable: 'Hardened reliability & tuning',
   },
 ];
 
+/**
+ * Collaboration & engagement formats (Section 19).
+ * Uses executive collaboration positioning without public pricing/rate cards or freelance positioning.
+ */
 export const ENGAGEMENT_MODELS: EngagementModel[] = [
   {
-    id: 'fixed-price',
-    title: 'Fixed-Price Projects',
-    tag: 'Defined Scope',
+    id: 'project-collaboration',
+    title: 'Project-Based Collaboration',
+    tag: 'Scoped Initiative',
     description:
-      'Milestone-driven delivery for clearly specified web applications, AI integrations, or automation modules.',
-    idealFor: 'Well-defined builds with clear deliverables',
+      'End-to-end architecture, implementation, and delivery of well-defined AI platforms, custom applications, or automation modules.',
+    idealFor: 'Targeted software initiatives with clear deliverables',
   },
   {
-    id: 'hourly',
-    title: 'Hourly Development',
-    tag: 'Flexible Effort',
+    id: 'product-development',
+    title: 'Product Development',
+    tag: 'Zero-to-One Build',
     description:
-      'Pay-as-you-go engineering support for technical consulting, debugging, feature extensions, or architecture reviews.',
-    idealFor: 'Targeted improvements & advisory support',
+      'Partnering from early technical specification through core full-stack application build, AI integration, and launch readiness.',
+    idealFor: 'Startups & technology leaders launching new software products',
   },
   {
-    id: 'white-label',
-    title: 'White-Label Agency Partnerships',
-    tag: 'Agency Support',
+    id: 'dedicated-engineering',
+    title: 'Dedicated Engineering Support',
+    tag: 'Embedded Capacity',
     description:
-      'Seamless behind-the-scenes engineering for AI automation and software agencies delivering client solutions.',
-    idealFor: 'Agencies scaling specialized AI & full-stack capacity',
+      'Consistent engineering ownership alongside your internal product or agency team across frontend, backend, and AI modules.',
+    idealFor: 'Agencies & engineering teams scaling specialized capacity',
   },
   {
-    id: 'retainer',
-    title: 'Monthly Development Retainers',
-    tag: 'Ongoing Velocity',
+    id: 'ai-solution-development',
+    title: 'AI Solution Development',
+    tag: 'Voice & RAG Systems',
     description:
-      'Dedicated monthly engineering allocation for continuous product iteration, maintenance, and new AI workflows.',
-    idealFor: 'Growing products needing consistent momentum',
+      'Designing and integrating custom RAG pipelines, conversational voice agents, and speech processing workflows into existing systems.',
+    idealFor: 'Organizations adding practical applied AI to operations',
   },
   {
-    id: 'mvp-product',
-    title: 'MVP & Product Development',
-    tag: 'Zero to Launch',
+    id: 'technical-consulting',
+    title: 'Technical Consulting',
+    tag: 'Architecture & Advisory',
     description:
-      'Complete lifecycle execution from system architecture and UI/UX implementation to deployment.',
-    idealFor: 'Founders & startups launching new platforms',
+      'Architectural reviews, technology selection, latency troubleshooting, and modernization roadmaps for complex software platforms.',
+    idealFor: 'CTOs & technical decision-makers evaluating system trade-offs',
   },
   {
-    id: 'ai-integration',
-    title: 'AI Integration Projects',
-    tag: 'Applied Intelligence',
+    id: 'technology-partnerships',
+    title: 'Long-Term Technology Partnerships',
+    tag: 'Ongoing Evolution',
     description:
-      'Embed voice agents, RAG chatbots, speech transcription, or workflow automation into your existing software stack.',
-    idealFor: 'Businesses upgrading existing systems with AI',
+      'Continuous architectural iteration, new AI capabilities, and system hardening as product adoption and scale grow.',
+    idealFor: 'Growing software platforms seeking long-term continuity',
   },
 ];
+
+/**
+ * Configurable testimonials store.
+ * Remains empty by default — testimonial UI renders ONLY when genuine approved quotes are added.
+ */
+export const TESTIMONIALS_DATA: TestimonialItem[] = [];

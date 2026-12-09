@@ -1,4 +1,3 @@
-
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import {
   LucideAngularModule,
@@ -9,11 +8,12 @@ import {
   Globe,
   Play,
   Activity,
+  AudioWaveform,
 } from 'lucide-angular';
 import { GameStateService } from '../../core/services/game-state.service';
 import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scroll.directive';
 
-type ArchModeId = 'voice' | 'rag' | 'fullstack';
+type ArchModeId = 'voice' | 'rag' | 'agentic' | 'fullstack';
 
 interface ArchNode {
   id: string;
@@ -39,6 +39,7 @@ interface WireSegment {
 interface ArchMode {
   id: ArchModeId;
   title: string;
+  shortTitle: string;
   subtitle: string;
   nodes: ArchNode[];
   agentExtensions?: ArchNode[];
@@ -47,63 +48,57 @@ interface ArchMode {
 const ARCHITECTURE_MODES: ArchMode[] = [
   {
     id: 'voice',
-    title: 'AI Voice Agent',
-    subtitle: 'Full-duplex telephony pipeline with real-time speech streaming, interruption detection, and live tool calling.',
+    title: 'Voice AI Pipeline Simulator',
+    shortTitle: 'Voice AI Pipeline',
+    subtitle: 'Full-duplex telephony simulation: audio ingress, turn detection, streaming speech recognition, and synthesized playback.',
     nodes: [
       {
         id: 'caller',
-        label: 'Customer Call',
+        label: 'Incoming Call',
         layer: 'Ingress',
-        summary: 'Inbound or outbound PSTN / VoIP call initiated by a customer or automated campaign.',
-        protocols: ['PSTN', 'VoIP'],
+        summary: 'Inbound or outbound PSTN / VoIP call routed into Asterisk PBX.',
+        protocols: ['PSTN', 'VoIP', 'SIP'],
       },
       {
         id: 'asterisk',
-        label: 'Asterisk / SIP',
+        label: 'Asterisk / Audio Capture',
         layer: 'Telephony',
-        summary: 'Programmable PBX handles SIP trunk signaling, AMI/ARI call control, and human transfer.',
-        protocols: ['SIP', 'ARI', 'AMI'],
-      },
-      {
-        id: 'gateway',
-        label: 'Audio Gateway',
-        layer: 'Transport',
-        summary: 'Streams raw bidirectional PCM frames between Asterisk AudioSocket and Python services.',
-        protocols: ['AudioSocket', 'WebSockets'],
+        summary: 'Captures live bidirectional PCM audio chunks over AudioSocket / ARI.',
+        protocols: ['Asterisk', 'ARI', 'AudioSocket'],
       },
       {
         id: 'vad',
-        label: 'VAD',
-        layer: 'Turn Detection',
-        summary: 'Voice Activity Detection isolates speech segments and detects natural user interruptions.',
+        label: 'Voice Activity Detection',
+        layer: 'Turn Control',
+        summary: 'Detects active speech vs silence and supports caller barge-in recovery.',
         protocols: ['WebRTC VAD', 'PCM 16kHz'],
       },
       {
         id: 'stt',
-        label: 'Speech-to-Text',
-        layer: 'Recognition',
-        summary: 'Transcribes live multilingual audio chunks in real time with interim and final hypotheses.',
-        protocols: ['Deepgram', 'Sarvam AI', 'Whisper'],
+        label: 'Speech Recognition',
+        layer: 'Transcription',
+        summary: 'Streams live multilingual audio chunks to real-time STT hypotheses.',
+        protocols: ['Deepgram', 'Sarvam AI', 'Faster-Whisper'],
       },
       {
         id: 'llm',
-        label: 'LLM / AI Agent',
+        label: 'LLM Processing',
         layer: 'Reasoning',
-        summary: 'Evaluates conversation state, invokes business tools, and generates concise spoken replies.',
-        protocols: ['OpenAI', 'Groq', 'LangGraph'],
+        summary: 'Evaluates dialog context, invokes backend tools, and crafts spoken replies.',
+        protocols: ['Groq', 'OpenAI', 'LangGraph'],
       },
       {
         id: 'tts',
-        label: 'Text-to-Speech',
-        layer: 'Synthesis',
-        summary: 'Synthesizes natural conversational audio frames streamed back into the active call.',
+        label: 'Speech Synthesis',
+        layer: 'Audio Output',
+        summary: 'Synthesizes conversational speech audio streamed back into the active call.',
         protocols: ['Sarvam AI', 'Google TTS'],
       },
       {
         id: 'response',
-        label: 'Customer Response',
-        layer: 'Egress',
-        summary: 'Delivers clear audio response or bridges the caller seamlessly to a live human specialist.',
+        label: 'Audio Response',
+        layer: 'Egress / Handoff',
+        summary: 'Delivers spoken audio response or warm-transfers seamlessly to human staff.',
         protocols: ['RTP Audio', 'Warm Transfer'],
       },
     ],
@@ -111,135 +106,208 @@ const ARCHITECTURE_MODES: ArchMode[] = [
       {
         id: 'ext-kb',
         label: 'Knowledge Base',
-        layer: 'Context Tool',
-        summary: 'Vector-indexed company policies, FAQs, and product manuals queried mid-conversation.',
+        layer: 'RAG Context Tool',
+        summary: 'Vector-indexed company policies and FAQs queried mid-conversation.',
         protocols: ['FAISS', 'Chroma'],
       },
       {
         id: 'ext-apis',
         label: 'Business APIs',
         layer: 'Integration Tool',
-        summary: 'Real-time lookups and mutations against CRM, calendar scheduling, or order endpoints.',
+        summary: 'Real-time lookups and mutations against CRM or scheduling endpoints.',
         protocols: ['REST', 'Webhooks'],
       },
       {
         id: 'ext-db',
-        label: 'Database',
+        label: 'Session Store',
         layer: 'Persistence',
-        summary: 'Stores call session logs, customer details, transcripts, and structured booking records.',
+        summary: 'Stores call transcripts, session checkpoints, and structured booking records.',
         protocols: ['PostgreSQL', 'Redis'],
       },
       {
         id: 'ext-tools',
         label: 'Tool Execution',
-        layer: 'Action Layer',
-        summary: 'Deterministic schema-validated function calls for slot booking, SMS alerts, or call transfer.',
+        layer: 'Action Guard',
+        summary: 'Schema-validated function calls for slot reservation or call transfer.',
         protocols: ['JSON Schema', 'FastAPI'],
       },
     ],
   },
   {
     id: 'rag',
-    title: 'RAG Knowledge Assistant',
-    subtitle: 'Document ingestion to vector similarity retrieval and grounded LLM synthesis.',
+    title: 'RAG Pipeline Simulator',
+    shortTitle: 'RAG Pipeline',
+    subtitle: 'Simulated knowledge pipeline from document ingestion and chunking to vector retrieval and grounded synthesis.',
     nodes: [
       {
         id: 'docs',
         label: 'Documents',
-        layer: 'Source',
-        summary: 'Company PDFs, SOPs, manuals, spreadsheets, and internal knowledge articles.',
+        layer: 'Ingestion',
+        summary: 'Enterprise PDFs, policy manuals, SOPs, and internal documentation sources.',
         protocols: ['PDF', 'DOCX', 'Markdown'],
       },
       {
         id: 'parse',
-        label: 'Parsing',
-        layer: 'Extraction',
-        summary: 'Extracts clean text, headings, and metadata while stripping formatting noise.',
-        protocols: ['Python', 'Unstructured'],
+        label: 'Text Extraction',
+        layer: 'Preprocessing',
+        summary: 'Extracts normalized text, section titles, and metadata while stripping noise.',
+        protocols: ['Python', 'PyMuPDF'],
       },
       {
         id: 'chunk',
         label: 'Chunking',
         layer: 'Segmentation',
-        summary: 'Splits documents into semantically coherent overlapping windows for accurate recall.',
+        summary: 'Splits documents into semantically coherent overlapping context windows.',
         protocols: ['LangChain Splitters'],
       },
       {
         id: 'embed',
         label: 'Embeddings',
         layer: 'Encoding',
-        summary: 'Converts text chunks into dense semantic vectors capturing contextual meaning.',
-        protocols: ['OpenAI Embeddings', 'Hugging Face'],
+        summary: 'Encodes text windows into dense numerical vectors representing meaning.',
+        protocols: ['Hugging Face', 'Embeddings'],
       },
       {
         id: 'vectordb',
         label: 'Vector Database',
-        layer: 'Index',
-        summary: 'Stores embeddings and metadata filters for fast nearest-neighbor similarity search.',
+        layer: 'Vector Index',
+        summary: 'Stores dense embeddings and metadata filters for fast nearest-neighbor retrieval.',
         protocols: ['FAISS', 'Chroma'],
       },
       {
         id: 'retrieve',
-        label: 'Retrieval',
+        label: 'Vector Retrieval',
         layer: 'Search',
-        summary: 'Matches user queries against indexed vectors and ranks top supporting passages.',
-        protocols: ['Top-K', 'Metadata Filter'],
+        summary: 'Matches incoming queries against indexed vectors and ranks top-K passages.',
+        protocols: ['Similarity Search', 'Metadata'],
       },
       {
         id: 'rag-llm',
-        label: 'LLM',
-        layer: 'Orchestration',
-        summary: 'LangGraph agent synthesizes answers grounded strictly in retrieved context chunks.',
-        protocols: ['LangGraph', 'OpenAI', 'Groq', 'Ollama'],
+        label: 'Context & LLM',
+        layer: 'Synthesis',
+        summary: 'Constructs grounded prompts and synthesizes answers across cloud or local models.',
+        protocols: ['LangGraph', 'Ollama', 'Groq', 'OpenAI'],
       },
       {
         id: 'rag-resp',
-        label: 'Contextual Response',
+        label: 'Cited Response',
         layer: 'Output',
-        summary: 'Streams accurate, cited responses back to chat interfaces or voice assistants.',
+        summary: 'Streams context-aware, verifiable replies back to the application interface.',
         protocols: ['FastAPI SSE', 'Angular'],
       },
     ],
   },
   {
-    id: 'fullstack',
-    title: 'Full-Stack Application',
-    subtitle: 'Modular client application connected through typed APIs, caching, and external services.',
+    id: 'agentic',
+    title: 'Agentic AI Workflow Simulator',
+    shortTitle: 'Agentic AI',
+    subtitle: 'Stateful reasoning loop simulating planning, tool selection, execution, validation, and human-in-the-loop oversight.',
     nodes: [
       {
-        id: 'client',
-        label: 'Client Application',
-        layer: 'Frontend',
-        summary: 'Responsive Angular standalone SPA with strict TypeScript, reactive state, and RBAC routes.',
-        protocols: ['Angular', 'TypeScript', 'Signals'],
+        id: 'ag-req',
+        label: 'User Request',
+        layer: 'Trigger',
+        summary: 'Natural-language request or scheduled event entering the agentic orchestrator.',
+        protocols: ['Chat', 'Voice', 'Webhook'],
       },
+      {
+        id: 'ag-plan',
+        label: 'Agent Planning',
+        layer: 'Decomposition',
+        summary: 'LangGraph state node decomposes goals into ordered executable sub-steps.',
+        protocols: ['LangGraph', 'State Machine'],
+      },
+      {
+        id: 'ag-select',
+        label: 'Tool Selection',
+        layer: 'Routing',
+        summary: 'Matches current state needs to registered APIs, database queries, or vector stores.',
+        protocols: ['Function Schema', 'Router'],
+      },
+      {
+        id: 'ag-exec',
+        label: 'Tool Execution',
+        layer: 'External Action',
+        summary: 'Executes schema-checked integrations such as calendar checks or ticket drafts.',
+        protocols: ['FastAPI', 'REST APIs'],
+      },
+      {
+        id: 'ag-val',
+        label: 'Validation Guard',
+        layer: 'Verification',
+        summary: 'Verifies tool results, parameter bounds, and grounding consistency before acting.',
+        protocols: ['Pydantic', 'Guardrails'],
+      },
+      {
+        id: 'ag-hitl',
+        label: 'Human Approval',
+        layer: 'Control Gate',
+        summary: 'Routes sensitive mutations or escalations for human review and confirmation.',
+        protocols: ['HITL Checkpoint', 'RBAC'],
+      },
+      {
+        id: 'ag-out',
+        label: 'Final Response',
+        layer: 'Delivery',
+        summary: 'Logs audit trail and delivers verified confirmation to the requesting user.',
+        protocols: ['WebSockets', 'Audit Log'],
+      },
+    ],
+  },
+  {
+    id: 'fullstack',
+    title: 'Backend Architecture Simulator',
+    shortTitle: 'Backend Architecture',
+    subtitle: 'Distributed application simulation spanning gateway auth, synchronous APIs, Redis caching, workers, and WebSockets.',
+    nodes: [
       {
         id: 'apigw',
         label: 'API Gateway',
-        layer: 'Edge & Auth',
-        summary: 'Handles TLS termination, rate limiting, CORS, and JWT / session verification.',
-        protocols: ['HTTPS', 'JWT', 'RBAC'],
+        layer: 'Edge Ingress',
+        summary: 'Terminates HTTPS/WSS traffic, enforces rate limits, CORS, and routing.',
+        protocols: ['HTTPS', 'TLS', 'CORS'],
+      },
+      {
+        id: 'auth',
+        label: 'Authentication',
+        layer: 'Security',
+        summary: 'Validates JWT tokens, session state, and granular role-menu RBAC permissions.',
+        protocols: ['JWT', 'RBAC', 'Guards'],
       },
       {
         id: 'services',
-        label: 'Backend Services',
-        layer: 'Application Core',
-        summary: 'Stateless FastAPI or Node.js/Express services orchestrating business logic and async queues.',
-        protocols: ['FastAPI', 'Node.js', 'Celery'],
+        label: 'Application Services',
+        layer: 'Core Logic',
+        summary: 'Modular FastAPI or Express/Node.js services executing validated domain rules.',
+        protocols: ['FastAPI', 'Express', 'Python'],
       },
       {
-        id: 'dbcache',
-        label: 'Database / Cache',
-        layer: 'Data Layer',
-        summary: 'Relational persistence in PostgreSQL/MySQL paired with Redis caching and job brokers.',
-        protocols: ['PostgreSQL', 'MySQL', 'Redis'],
+        id: 'db',
+        label: 'Relational Database',
+        layer: 'Persistence',
+        summary: 'ACID transactions, indexed schemas, and normalized business entities.',
+        protocols: ['PostgreSQL', 'MySQL'],
       },
       {
-        id: 'extint',
-        label: 'External Integrations',
-        layer: 'Ecosystem',
-        summary: 'Connects cleanly to LLM providers, telephony trunks, webhooks, and PDF/email services.',
-        protocols: ['REST', 'WebSockets', 'Webhooks'],
+        id: 'redis',
+        label: 'Redis Cache & Broker',
+        layer: 'In-Memory Speed',
+        summary: 'Caches hot queries, tracks sessions, and queues background tasks.',
+        protocols: ['Redis', 'Pub/Sub'],
+      },
+      {
+        id: 'workers',
+        label: 'Background Workers',
+        layer: 'Async Compute',
+        summary: 'Non-blocking Celery workers handling heavy audio transcription and PDF jobs.',
+        protocols: ['Celery', 'Python Workers'],
+      },
+      {
+        id: 'ws',
+        label: 'WebSocket Connections',
+        layer: 'Live Events',
+        summary: 'Streams live job status, chat tokens, and real-time voice notifications.',
+        protocols: ['WebSockets', 'Socket.IO'],
       },
     ],
   },
@@ -259,43 +327,48 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         <div class="arch-head" appReveal>
           <div>
             <div class="flex flex-wrap items-center gap-3">
-              <span class="section-kicker">04 / SYSTEM TOPOLOGY</span>
-              <span class="quest-badge">INTERACTIVE SIGNAL LAB</span>
+              <span class="section-kicker">05 / INTERACTIVE AI LAB</span>
+              <span class="quest-badge">EDUCATIONAL SIMULATION ONLY</span>
             </div>
             <h2 id="arch-section-heading" class="heading-section mt-4">
-              Architecture Behind <span class="text-accent-cobalt">Low-Latency AI.</span>
+              Inside the <span class="text-accent-cobalt">Engineering Lab.</span>
             </h2>
+            <p class="text-lead max-w-2xl mt-3 mb-0">
+              Explore the architecture and intelligent systems behind modern AI-powered applications.
+              All flows run locally in the browser with no external AI API calls.
+            </p>
           </div>
 
-          <div class="mode-tabs" role="group" aria-label="System architecture modes">
+          <div class="mode-tabs" role="tablist" aria-label="Architecture simulators">
             @for (mode of modes; track mode.id) {
               <button
                 type="button"
+                role="tab"
                 class="mode-tab"
                 [class.mode-tab--active]="activeModeId() === mode.id"
-                [attr.aria-pressed]="activeModeId() === mode.id"
+                [attr.aria-selected]="activeModeId() === mode.id"
                 (click)="selectMode(mode.id)"
               >
-                {{ mode.title }}
+                {{ mode.shortTitle }}
               </button>
             }
           </div>
         </div>
 
         <div class="arch-playground mt-10" appReveal [revealDelay]="90">
-          <!-- Topology Toolbar -->
+          <!-- Simulator Toolbar -->
           <div class="playground-topbar">
             <div>
-              <div class="flex items-center gap-2.5">
+              <div class="flex flex-wrap items-center gap-2.5">
                 <span class="live-indicator" [class.live-indicator--running]="signalRunning()" aria-hidden="true"></span>
                 <span class="font-display font-semibold text-slate-950 text-lg">
                   {{ activeMode().title }}
                 </span>
+                <span class="font-mono-tech text-[10px] font-medium uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+                  Local Client Simulation
+                </span>
               </div>
-              <p class="text-sm text-slate-600 mt-0.5 mb-0">{{ activeMode().subtitle }}</p>
-              <p class="font-mono-tech text-[10px] uppercase tracking-wider text-slate-500 mt-2 mb-0">
-                Illustrative topology · local simulation only; no live AI or backend request.
-              </p>
+              <p class="text-sm text-slate-600 mt-1 mb-0">{{ activeMode().subtitle }}</p>
             </div>
 
             <button
@@ -306,28 +379,47 @@ const ARCHITECTURE_MODES: ArchMode[] = [
               [disabled]="signalRunning()"
             >
               <lucide-icon [img]="signalRunning() ? activityIcon : playIcon" class="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{{ signalRunning() ? 'Simulating Data Flow...' : 'Simulate Data Flow' }}</span>
+              <span>{{ signalRunning() ? 'Tracing Signal...' : 'Run Flow Simulation' }}</span>
             </button>
           </div>
+
+          <!-- Simulated Audio Waveform Strip when Voice AI Simulator is Active -->
+          @if (activeModeId() === 'voice') {
+            <div class="sim-audio-strip mt-4" aria-hidden="true">
+              <span class="inline-flex items-center gap-2 font-mono-tech text-[11px] font-medium text-blue-700 shrink-0">
+                <lucide-icon [img]="waveIcon" class="w-4 h-4" />
+                <span>Simulated PCM Stream:</span>
+              </span>
+              <div class="sim-wave-track">
+                @for (h of [10, 22, 14, 28, 18, 26, 12, 30, 16, 24, 14, 28, 20, 12, 24, 18, 26, 14]; track $index) {
+                  <span
+                    class="sim-wave-bar"
+                    [class.sim-wave-bar--active]="signalRunning()"
+                    [style.--h]="h + 'px'"
+                    [style.--d]="$index * 70 + 'ms'"
+                  ></span>
+                }
+              </div>
+            </div>
+          }
 
           <!-- Desktop Connected SVG Topology Diagram -->
           <div class="topology-desktop-wrap">
             <div
               class="topology-canvas"
-              [class.topology-canvas--compact]="activeMode().nodes.length === 5"
               role="group"
               aria-label="Interactive system topology diagram"
             >
               <svg
                 class="topology-svg"
-                [attr.viewBox]="activeMode().nodes.length === 5 ? '0 0 1000 250' : '0 0 1000 320'"
+                viewBox="0 0 1000 320"
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
                 <defs>
                   <linearGradient id="wireActiveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#d77858" />
-                    <stop offset="100%" stop-color="#82aaa0" />
+                    <stop offset="0%" stop-color="#2563eb" />
+                    <stop offset="100%" stop-color="#0891b2" />
                   </linearGradient>
                   <marker
                     id="wireArrow"
@@ -338,7 +430,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
                     markerHeight="5"
                     orient="auto-start-reverse"
                   >
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="rgba(255, 250, 240, 0.34)" />
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="rgba(15, 23, 42, 0.25)" />
                   </marker>
                   <marker
                     id="wireArrowActive"
@@ -349,14 +441,13 @@ const ARCHITECTURE_MODES: ArchMode[] = [
                     markerHeight="5.5"
                     orient="auto-start-reverse"
                   >
-                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d77858" />
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb" />
                   </marker>
                 </defs>
 
-                <!-- Duplex conversational return loop in voice mode -->
                 @if (activeModeId() === 'voice') {
                   <path
-                    d="M 66 237 C 20 237 20 83 63 83"
+                    d="M 64 237 C 18 237 18 83 62 83"
                     fill="none"
                     stroke="rgba(8, 145, 178, 0.35)"
                     stroke-width="1.5"
@@ -365,12 +456,11 @@ const ARCHITECTURE_MODES: ArchMode[] = [
                   />
                 }
 
-                <!-- Base connecting wires -->
                 @for (wire of wires(); track wire.id) {
                   <path
                     [attr.d]="wire.d"
                     fill="none"
-                    [attr.stroke]="signalStep() >= wire.toIndex ? 'url(#wireActiveGrad)' : 'rgba(255, 250, 240, 0.18)'"
+                    [attr.stroke]="signalStep() >= wire.toIndex ? 'url(#wireActiveGrad)' : 'rgba(15, 23, 42, 0.14)'"
                     [attr.stroke-width]="signalStep() >= wire.toIndex ? 2.5 : 1.75"
                     [attr.marker-end]="signalStep() >= wire.toIndex ? 'url(#wireArrowActive)' : 'url(#wireArrow)'"
                     class="wire-path"
@@ -380,7 +470,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
                     <path
                       [attr.d]="wire.d"
                       fill="none"
-                      stroke="#d77858"
+                      stroke="#2563eb"
                       stroke-width="3"
                       stroke-dasharray="8 16"
                       class="wire-flow-anim"
@@ -435,13 +525,12 @@ const ARCHITECTURE_MODES: ArchMode[] = [
             }
           </div>
 
-          <!-- Voice AI Reasoning Tool Extensions -->
           @if (activeMode().agentExtensions; as extensions) {
             <div class="ext-bus mt-4">
               <div class="ext-connector" aria-hidden="true">
                 <span class="ext-stem"></span>
-                <span class="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-full">
-                  LLM Orchestrator Connected Tooling
+                <span class="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                  Connected Agent Tooling
                 </span>
               </div>
 
@@ -454,7 +543,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
                     (click)="selectNode(ext.id)"
                     [attr.aria-pressed]="selectedNode().id === ext.id"
                   >
-                    <lucide-icon [img]="getExtIcon(ext.id)" class="w-4 h-4 text-violet-600 shrink-0" aria-hidden="true" />
+                    <lucide-icon [img]="getExtIcon(ext.id)" class="w-4 h-4 text-indigo-600 shrink-0" aria-hidden="true" />
                     <div class="min-w-0 text-left">
                       <div class="text-xs font-semibold text-slate-900 truncate">{{ ext.label }}</div>
                       <div class="text-[11px] font-mono-tech text-slate-500">{{ ext.layer }}</div>
@@ -483,7 +572,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
             </div>
 
             <div class="flex flex-wrap items-center md:justify-end gap-2">
-              @for (proto of selectedNode().protocols; track $index) {
+              @for (proto of selectedNode().protocols; track proto) {
                 <span class="tech-pill">{{ proto }}</span>
               }
             </div>
@@ -495,7 +584,9 @@ const ARCHITECTURE_MODES: ArchMode[] = [
   styles: [
     `
       .arch-section {
-        background: #e8e4d9;
+        background: var(--color-surface);
+        border-top: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
       }
 
       .arch-head {
@@ -504,7 +595,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         gap: 1.5rem;
       }
 
-      @media (min-width: 1024px) {
+      @media (min-width: 1120px) {
         .arch-head {
           flex-direction: row;
           align-items: flex-end;
@@ -518,8 +609,8 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         gap: 0.3rem;
         padding: 0.3rem;
         border-radius: 16px;
-        background: rgba(255, 253, 248, 0.72);
-        border: 1px solid rgba(23, 35, 31, 0.12);
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid var(--color-border);
       }
 
       @media (min-width: 768px) {
@@ -531,12 +622,12 @@ const ARCHITECTURE_MODES: ArchMode[] = [
       }
 
       .mode-tab {
-        padding: 0.45rem 0.95rem;
+        padding: 0.44rem 0.92rem;
         border-radius: 9999px;
         border: none;
         background: transparent;
         font-family: var(--font-display);
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 500;
         white-space: nowrap;
         color: var(--color-text-secondary);
@@ -544,39 +635,22 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
 
         &:hover {
-          color: var(--color-ink);
+          color: #0f172a;
         }
 
         &.mode-tab--active {
-          background: var(--color-ink);
+          background: #0f172a;
           color: #ffffff;
           box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
         }
       }
 
       .arch-playground {
-        position: relative;
-        overflow: hidden;
         padding: clamp(1.25rem, 3vw, 2.25rem);
-        border-radius: 6px;
-        background:
-          radial-gradient(ellipse at 94% 8%, rgba(201, 86, 56, 0.16), transparent 28%),
-          #14211f;
-        color: #fffaf0;
-        box-shadow: 0 28px 70px rgba(23, 35, 31, 0.18);
-      }
-
-      .arch-playground .text-slate-950,
-      .arch-playground .text-slate-900 {
-        color: #fffaf0;
-      }
-
-      .arch-playground .text-slate-600 {
-        color: rgba(255, 250, 240, 0.68);
-      }
-
-      .arch-playground .text-slate-500 {
-        color: rgba(255, 250, 240, 0.5);
+        border-radius: var(--radius-xl);
+        background: #ffffff;
+        border: 1px solid var(--color-border);
+        box-shadow: var(--shadow-lg);
       }
 
       .playground-topbar {
@@ -586,19 +660,19 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         justify-content: space-between;
         gap: 1rem;
         padding-bottom: 1.35rem;
-        border-bottom: 1px solid rgba(255, 250, 240, 0.14);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.08);
       }
 
       .live-indicator {
         width: 8px;
         height: 8px;
         border-radius: 9999px;
-        background: #82aaa0;
-        box-shadow: 0 0 0 3px rgba(130, 170, 160, 0.18);
+        background: #059669;
+        box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
 
         &.live-indicator--running {
-          background: #d77858;
-          box-shadow: 0 0 0 4px rgba(215, 120, 88, 0.2);
+          background: #2563eb;
+          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
           animation: pulseGlow 1s ease-in-out infinite;
         }
       }
@@ -609,7 +683,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         gap: 0.45rem;
         padding: 0.55rem 1.05rem;
         border-radius: 9999px;
-        background: #c95638;
+        background: #0f172a;
         color: #ffffff;
         border: none;
         font-family: var(--font-mono);
@@ -620,13 +694,48 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         transition: background 180ms ease, transform 180ms var(--ease-out-expo), opacity 180ms ease;
 
         &:hover:not(:disabled) {
-          background: #a9432e;
+          background: #2563eb;
           transform: translateY(-1px);
         }
 
         &:disabled {
           opacity: 0.8;
           cursor: default;
+        }
+      }
+
+      .sim-audio-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.6rem 1rem;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid rgba(37, 99, 235, 0.14);
+      }
+
+      .sim-wave-track {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        height: 28px;
+        flex: 1;
+        justify-content: flex-end;
+      }
+
+      .sim-wave-bar {
+        width: 3.5px;
+        height: var(--h, 16px);
+        border-radius: 9999px;
+        background: linear-gradient(180deg, #2563eb, #0891b2);
+        opacity: 0.45;
+        transition: opacity 200ms ease;
+
+        &.sim-wave-bar--active {
+          opacity: 1;
+          animation: waveBar 0.9s ease-in-out var(--d, 0ms) infinite;
         }
       }
 
@@ -656,7 +765,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
       @media (min-width: 900px) {
         .topology-desktop-wrap {
           display: block;
-          padding-block: 1.5rem 1rem;
+          padding-block: 1.4rem 1rem;
         }
 
         .topology-mobile-list {
@@ -668,17 +777,13 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         position: relative;
         width: 100%;
         height: 320px;
-        border-radius: 3px;
+        border-radius: 16px;
         background:
-          radial-gradient(rgba(255, 250, 240, 0.11) 1px, transparent 1px),
-          linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(0, 0, 0, 0.08));
-        background-size: 24px 24px, 100% 100%;
-        border: 1px solid rgba(255, 250, 240, 0.12);
+          radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px),
+          linear-gradient(180deg, #fafbfc 0%, #f4f7fb 100%);
+        background-size: 22px 22px, 100% 100%;
+        border: 1px solid rgba(15, 23, 42, 0.07);
         overflow: hidden;
-      }
-
-      .topology-canvas--compact {
-        height: 250px;
       }
 
       .topology-svg {
@@ -706,12 +811,12 @@ const ARCHITECTURE_MODES: ArchMode[] = [
       .topo-node {
         position: absolute;
         transform: translate(-50%, -50%);
-        width: 185px;
+        width: 184px;
         padding: 0.75rem 0.9rem;
         border-radius: 12px;
-        background: #1c2d29;
-        border: 1px solid rgba(255, 250, 240, 0.16);
-        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(15, 23, 42, 0.11);
+        box-shadow: var(--shadow-sm);
         text-align: left;
         cursor: pointer;
         z-index: 2;
@@ -723,30 +828,30 @@ const ARCHITECTURE_MODES: ArchMode[] = [
 
         &:hover {
           transform: translate(-50%, calc(-50% - 2px));
-          border-color: rgba(215, 120, 88, 0.65);
-          box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+          border-color: rgba(37, 99, 235, 0.35);
+          box-shadow: var(--shadow-md);
         }
 
         &.topo-node--active {
-          border-color: #d77858;
-          background: #293a33;
-          box-shadow: 0 10px 24px -8px rgba(215, 120, 88, 0.25);
+          border-color: #2563eb;
+          background: #eff6ff;
+          box-shadow: 0 10px 24px -8px rgba(37, 99, 235, 0.25);
         }
 
         &.topo-node--lit {
-          background: #c95638;
-          border-color: #c95638;
+          background: #0f172a;
+          border-color: #0f172a;
           transform: translate(-50%, calc(-50% - 3px)) scale(1.03);
-          box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.34);
+          box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.32);
 
-          .topo-layer { color: #fff0df; }
-          .topo-step { color: rgba(255, 250, 240, 0.68); }
+          .topo-layer { color: #60a5fa; }
+          .topo-step { color: #94a3b8; }
           .topo-label { color: #ffffff; }
         }
 
         &.topo-node--passed:not(.topo-node--lit) {
-          border-color: rgba(130, 170, 160, 0.42);
-          background: #243d35;
+          border-color: rgba(5, 150, 105, 0.35);
+          background: #f0fdf4;
         }
       }
 
@@ -759,25 +864,25 @@ const ARCHITECTURE_MODES: ArchMode[] = [
 
       .topo-layer {
         font-family: var(--font-mono);
-        font-size: 0.6rem;
+        font-size: 0.58rem;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: #e39a79;
+        color: #2563eb;
       }
 
       .topo-step {
         font-family: var(--font-mono);
         font-size: 0.62rem;
         font-weight: 500;
-        color: rgba(255, 250, 240, 0.5);
+        color: #94a3b8;
       }
 
       .topo-label {
         font-family: var(--font-display);
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         font-weight: 600;
-        color: #fffaf0;
+        color: #0f172a;
         margin-top: 0.22rem;
         white-space: nowrap;
         overflow: hidden;
@@ -793,25 +898,25 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         width: 100%;
         padding: 0.8rem 1rem;
         border-radius: 12px;
-        background: #1c2d29;
-        border: 1px solid rgba(255, 250, 240, 0.13);
+        background: #f8fafc;
+        border: 1px solid rgba(15, 23, 42, 0.09);
         cursor: pointer;
 
         &.mobile-node--active {
-          border-color: #d77858;
-          background: #293a33;
+          border-color: #2563eb;
+          background: #eff6ff;
         }
 
         &.mobile-node--lit {
-          background: #c95638;
-          border-color: #c95638;
+          background: #0f172a;
+          border-color: #0f172a;
           color: #ffffff;
           .font-display { color: #ffffff; }
         }
 
         &.mobile-node--passed:not(.mobile-node--lit) {
-          background: #243d35;
-          border-color: rgba(130, 170, 160, 0.36);
+          background: #f0fdf4;
+          border-color: rgba(5, 150, 105, 0.3);
         }
       }
 
@@ -819,14 +924,14 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         width: 28px;
         height: 28px;
         border-radius: 9999px;
-        background: #20302b;
-        border: 1px solid rgba(255, 250, 240, 0.2);
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.14);
         display: grid;
         place-items: center;
         font-family: var(--font-mono);
         font-size: 0.68rem;
         font-weight: 600;
-        color: #fffaf0;
+        color: #0f172a;
         flex-shrink: 0;
       }
 
@@ -844,7 +949,7 @@ const ARCHITECTURE_MODES: ArchMode[] = [
       .ext-stem {
         width: 1.5px;
         height: 14px;
-        background: linear-gradient(180deg, rgba(215, 120, 88, 0.7), rgba(215, 120, 88, 0.15));
+        background: linear-gradient(180deg, rgba(79, 70, 229, 0.45), rgba(79, 70, 229, 0.15));
       }
 
       .ext-grid {
@@ -867,17 +972,17 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         gap: 0.7rem;
         padding: 0.75rem 0.9rem;
         border-radius: 12px;
-        background: #1c2d29;
-        border: 1px solid rgba(255, 250, 240, 0.14);
+        background: #fafaff;
+        border: 1px solid rgba(79, 70, 229, 0.16);
         cursor: pointer;
         transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
 
         &:hover,
         &.ext-node--active {
           transform: translateY(-2px);
-          background: #293a33;
-          border-color: rgba(215, 120, 88, 0.56);
-          box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+          background: #eef2ff;
+          border-color: rgba(79, 70, 229, 0.45);
+          box-shadow: var(--shadow-sm);
         }
       }
 
@@ -887,26 +992,8 @@ const ARCHITECTURE_MODES: ArchMode[] = [
         gap: 1.25rem;
         padding: 1.25rem 1.4rem;
         border-radius: 14px;
-        background: rgba(255, 255, 255, 0.045);
-        border: 1px solid rgba(255, 250, 240, 0.12);
-      }
-
-      .node-inspector .text-slate-300 {
-        color: rgba(255, 250, 240, 0.24);
-      }
-
-      .node-inspector .text-blue-700 {
-        color: #e39a79;
-      }
-
-      .topo-layer,
-      .mobile-node .text-blue-600 {
-        color: #e39a79;
-      }
-
-      .ext-node .text-slate-900,
-      .ext-node .text-slate-500 {
-        color: #fffaf0;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
       }
 
       @media (min-width: 768px) {
@@ -925,6 +1012,7 @@ export class ArchitectureSectionComponent implements OnDestroy {
   readonly cpuIcon = Cpu;
   readonly playIcon = Play;
   readonly activityIcon = Activity;
+  readonly waveIcon = AudioWaveform;
 
   readonly activeModeId = signal<ArchModeId>('voice');
   readonly selectedNodeId = signal<string>('llm');
@@ -939,24 +1027,27 @@ export class ArchitectureSectionComponent implements OnDestroy {
 
   readonly positionedNodes = computed<PositionedNode[]>(() => {
     const nodes = this.activeMode().nodes;
-    if (nodes.length === 5) {
-      const coords = [
-        { xPct: 11, yPct: 50 },
-        { xPct: 30.5, yPct: 28 },
-        { xPct: 50, yPct: 50 },
-        { xPct: 69.5, yPct: 28 },
-        { xPct: 89, yPct: 50 },
+    if (nodes.length === 7) {
+      // 7-node serpentine flow: 4 top L->R (0..3), 3 bottom R->L (4..6)
+      const coords7 = [
+        { xPct: 15, yPct: 26 },
+        { xPct: 38.3, yPct: 26 },
+        { xPct: 61.7, yPct: 26 },
+        { xPct: 85, yPct: 26 },
+        { xPct: 78, yPct: 74 },
+        { xPct: 50, yPct: 74 },
+        { xPct: 22, yPct: 74 },
       ];
       return nodes.map((node, index) => ({
         ...node,
         index,
-        xPct: coords[index].xPct,
-        yPct: coords[index].yPct,
+        xPct: coords7[index].xPct,
+        yPct: coords7[index].yPct,
       }));
     }
 
-    // 8-node full-duplex snake topology: top L->R (0..3), bottom R->L (4..7)
-    const coords = [
+    // 8-node serpentine flow: 4 top L->R (0..3), 4 bottom R->L (4..7)
+    const coords8 = [
       { xPct: 15, yPct: 26 },
       { xPct: 38.3, yPct: 26 },
       { xPct: 61.7, yPct: 26 },
@@ -969,16 +1060,15 @@ export class ArchitectureSectionComponent implements OnDestroy {
     return nodes.map((node, index) => ({
       ...node,
       index,
-      xPct: coords[index]?.xPct ?? 50,
-      yPct: coords[index]?.yPct ?? 50,
+      xPct: coords8[index]?.xPct ?? 50,
+      yPct: coords8[index]?.yPct ?? 50,
     }));
   });
 
   readonly wires = computed<WireSegment[]>(() => {
     const nodes = this.positionedNodes();
-    const isCompact = nodes.length === 5;
     const w = 1000;
-    const h = isCompact ? 250 : 320;
+    const h = 320;
     const halfX = 83;
     const segments: WireSegment[] = [];
 
@@ -991,11 +1081,10 @@ export class ArchitectureSectionComponent implements OnDestroy {
       const by = (b.yPct / 100) * h;
 
       let d: string;
-      if (!isCompact && i === 3) {
-        // Right-side U-turn curve connecting node 3 right edge down to node 4 right edge
+      if (i === 3) {
         const sx = ax + halfX;
         const ex = bx + halfX + 4;
-        const pullX = Math.min(986, sx + 52);
+        const pullX = Math.min(986, Math.max(sx, ex) + 50);
         d = `M ${sx} ${ay} C ${pullX} ${ay} ${pullX} ${by} ${ex} ${by}`;
       } else if (Math.abs(ay - by) < 10) {
         const dir = bx >= ax ? 1 : -1;

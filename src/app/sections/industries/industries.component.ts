@@ -1,4 +1,3 @@
-
 import { Component, computed, inject, signal } from '@angular/core';
 import { LucideAngularModule, CheckCircle2, ArrowRight, ArrowUpRight } from 'lucide-angular';
 import { PortfolioDataService } from '../../core/services/portfolio-data.service';
@@ -15,15 +14,15 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         <div class="industries-head" appReveal>
           <div>
             <div class="flex flex-wrap items-center gap-3">
-              <span class="section-kicker">06 / DOMAIN APPLICATIONS</span>
-              <span class="quest-badge">{{ industries.length }} INDUSTRY BLUEPRINTS</span>
+              <span class="section-kicker">08 / INDUSTRIES &amp; USE CASES</span>
+              <span class="quest-badge">{{ industries.length }} KEY SECTORS</span>
             </div>
             <h2 id="industries-heading" class="heading-section mt-4">
               Technology That Understands <span class="text-accent-muted">Business.</span>
             </h2>
           </div>
           <p class="text-lead max-w-md m-0">
-            Inspect how conversational AI, knowledge retrieval, and custom software adapt to specific industry workflows.
+            Explicitly separating sectors with demonstrated project architectures from applicable domain blueprints.
           </p>
         </div>
 
@@ -41,6 +40,11 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
               >
                 <span class="sector-num">{{ (idx + 1).toString().padStart(2, '0') }}</span>
                 <span class="sector-name">{{ ind.name }}</span>
+                <span
+                  class="evidence-dot"
+                  [class.evidence-dot--demo]="ind.evidenceLevel === 'Demonstrated Project Work'"
+                  [title]="ind.evidenceLevel"
+                ></span>
                 <lucide-icon [img]="arrowIcon" class="sector-arrow w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             }
@@ -50,10 +54,13 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
           <div class="sector-detail" role="tabpanel" aria-live="polite">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-mono-tech text-xs font-semibold uppercase tracking-[0.12em] text-blue-600">
-                Potential Applications • {{ activeIndustry().name }}
+                {{ activeIndustry().name }} Solutions
               </span>
-              <span class="font-mono-tech text-[10px] font-medium uppercase tracking-widest text-slate-400">
-                Domain Blueprint
+              <span
+                class="evidence-pill"
+                [class.evidence-pill--demo]="activeIndustry().evidenceLevel === 'Demonstrated Project Work'"
+              >
+                {{ activeIndustry().evidenceLevel }}
               </span>
             </div>
 
@@ -70,7 +77,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
             </ul>
 
             <div class="workflow-strip mt-7">
-              @for (node of activeIndustry().workflowPreview; track $index; let last = $last) {
+              @for (node of activeIndustry().workflowPreview; track node; let last = $last) {
                 <span class="wf-node">{{ node }}</span>
                 @if (!last) {
                   <lucide-icon [img]="arrowIcon" class="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
@@ -80,7 +87,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
 
             <div class="mt-7 pt-5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
               <span class="text-xs text-slate-500">
-                Adapting a similar architecture for your {{ activeIndustry().name.toLowerCase() }} workflow?
+                Exploring how AI or full-stack architecture fits your {{ activeIndustry().name.toLowerCase() }} workflow?
               </span>
               <a href="#contact" (click)="scrollToContact($event)" class="btn-secondary">
                 <span>Discuss {{ activeIndustry().name }} Use Case</span>
@@ -95,9 +102,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   styles: [
     `
       .industries-section {
-        background: var(--color-surface);
-        border-top: 1px solid var(--color-border);
-        border-bottom: 1px solid var(--color-border);
+        background: var(--color-bg-primary);
       }
 
       .industries-head {
@@ -139,7 +144,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         align-items: center;
         gap: 0.9rem;
         width: 100%;
-        padding: 0.85rem 0.9rem;
+        padding: 0.95rem 0.9rem;
         border: none;
         border-bottom: 1px solid var(--color-border);
         border-left: 2px solid transparent;
@@ -193,9 +198,20 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
       .sector-name {
         flex: 1;
         font-family: var(--font-display);
-        font-size: 0.96rem;
+        font-size: 0.98rem;
         font-weight: 500;
         color: var(--color-text-secondary);
+      }
+
+      .evidence-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 9999px;
+        background: #94a3b8;
+
+        &.evidence-dot--demo {
+          background: #059669;
+        }
       }
 
       .sector-arrow {
@@ -210,6 +226,25 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         background: #ffffff;
         border: 1px solid var(--color-border);
         box-shadow: var(--shadow-md);
+      }
+
+      .evidence-pill {
+        font-family: var(--font-mono);
+        font-size: 0.64rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        padding: 0.2rem 0.6rem;
+        border-radius: 9999px;
+        background: rgba(37, 99, 235, 0.08);
+        color: #1d4ed8;
+        border: 1px solid rgba(37, 99, 235, 0.2);
+
+        &.evidence-pill--demo {
+          background: rgba(5, 150, 105, 0.09);
+          color: #065f46;
+          border-color: rgba(5, 150, 105, 0.24);
+        }
       }
 
       .app-list {

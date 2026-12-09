@@ -1,4 +1,3 @@
-
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule, ArrowUp } from 'lucide-angular';
@@ -27,9 +26,9 @@ import { MotionService } from '../../../core/services/motion.service';
           <nav class="footer-nav" aria-label="Footer quick links">
             <a href="#home" (click)="go($event, 'home')">Home</a>
             <a href="#about" (click)="go($event, 'about')">About</a>
-            <a href="#services" (click)="go($event, 'services')">Services</a>
-            <a href="#work" (click)="go($event, 'work')">Work</a>
-            <a href="#process" (click)="go($event, 'process')">Process</a>
+            <a href="#services" (click)="go($event, 'services')">Expertise</a>
+            <a href="#work" (click)="go($event, 'work')">Projects</a>
+            <a href="#experience" (click)="go($event, 'experience')">Experience</a>
             <a href="#contact" (click)="go($event, 'contact')">Contact</a>
           </nav>
 
@@ -56,9 +55,6 @@ import { MotionService } from '../../../core/services/motion.service';
                     <span>WhatsApp</span>
                   </a>
                 }
-                @if (contact.email) {
-                  <a [href]="'mailto:' + contact.email" class="social-pill">Email</a>
-                }
                 @if (contact.linkedinUrl) {
                   <a
                     [href]="contact.linkedinUrl"
@@ -67,16 +63,6 @@ import { MotionService } from '../../../core/services/motion.service';
                     class="social-pill"
                   >
                     LinkedIn
-                  </a>
-                }
-                @if (contact.githubUrl) {
-                  <a
-                    [href]="contact.githubUrl"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="social-pill"
-                  >
-                    GitHub
                   </a>
                 }
               </div>
@@ -110,7 +96,7 @@ import { MotionService } from '../../../core/services/motion.service';
       .site-footer {
         position: relative;
         border-top: 1px solid var(--color-border);
-        background: var(--color-bg);
+        background: var(--color-bg-primary);
         overflow: hidden;
       }
 
@@ -149,10 +135,11 @@ import { MotionService } from '../../../core/services/motion.service';
       .footer-nav {
         display: flex;
         flex-wrap: wrap;
-        gap: 1.25rem;
+        gap: 1rem 1.25rem;
 
         a {
-          font-size: 0.88rem;
+          font-size: 0.86rem;
+          white-space: nowrap;
           color: var(--color-text-secondary);
           text-decoration: none;
 
@@ -166,7 +153,14 @@ import { MotionService } from '../../../core/services/motion.service';
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.85rem;
+        gap: 0.65rem;
+        flex-shrink: 0;
+      }
+
+      @media (min-width: 1180px) {
+        .footer-right {
+          flex-wrap: nowrap;
+        }
       }
 
       .footer-socials {
@@ -175,7 +169,7 @@ import { MotionService } from '../../../core/services/motion.service';
       }
 
       .social-pill {
-        padding: 0.42rem 0.85rem;
+        padding: 0.42rem 0.88rem;
         border-radius: var(--radius-full);
         background: #ffffff;
         border: 1px solid var(--color-border-subtle);
@@ -243,7 +237,7 @@ export class FooterComponent {
 
   hasSocialLinks(): boolean {
     const c = this.contact;
-    return Boolean(c.whatsappUrl || c.phone || c.email || c.linkedinUrl || c.githubUrl);
+    return Boolean(c.whatsappUrl || c.linkedinUrl);
   }
 
   getWhatsappUrl(): string {

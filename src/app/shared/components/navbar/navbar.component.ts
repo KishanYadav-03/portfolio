@@ -16,10 +16,11 @@ import {
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { LucideAngularModule, Menu, X, ArrowUpRight, Trophy, Zap } from 'lucide-angular';
+import { LucideAngularModule, Menu, X, ArrowUpRight, Command } from 'lucide-angular';
 import { MotionService } from '../../../core/services/motion.service';
 import { GameStateService } from '../../../core/services/game-state.service';
 import { MagneticDirective } from '../../directives/magnetic.directive';
+import { CommandPaletteComponent } from '../command-palette/command-palette.component';
 
 interface NavLinkItem {
   label: string;
@@ -32,8 +33,9 @@ interface NavLinkItem {
   imports: [
     RouterLink,
     LucideAngularModule,
-    MagneticDirective
-],
+    MagneticDirective,
+    CommandPaletteComponent,
+  ],
   template: `
     <header
       class="nav-shell"
@@ -78,21 +80,16 @@ interface NavLinkItem {
         </ul>
 
         <div class="nav-actions">
-          <div
-            class="hud-xp-pill"
-            [title]="'Level ' + game.level() + ' • ' + game.xp() + ' XP • ' + game.unlockedCount() + '/' + game.totalBadgesCount + ' Badges'"
-            aria-label="Portfolio exploration level and XP"
+          <button
+            type="button"
+            class="cmd-trigger"
+            (click)="openCommandPalette()"
+            aria-label="Open quick navigation palette (Ctrl+K or Cmd+K)"
+            title="Quick navigation (Ctrl+K / Cmd+K)"
           >
-            <span class="hud-lvl">LVL {{ game.level() }}</span>
-            <span class="hud-xp">
-              <lucide-icon [img]="zapIcon" class="w-3 h-3 text-amber-600" aria-hidden="true" />
-              {{ game.xp() }}
-            </span>
-            <span class="hud-badges">
-              <lucide-icon [img]="trophyIcon" class="w-3 h-3 text-blue-600" aria-hidden="true" />
-              {{ game.unlockedCount() }}/{{ game.totalBadgesCount }}
-            </span>
-          </div>
+            <lucide-icon [img]="commandIcon" class="w-3.5 h-3.5" aria-hidden="true" />
+            <span>K</span>
+          </button>
 
           <a
             href="#contact"
@@ -100,7 +97,7 @@ interface NavLinkItem {
             appMagnetic
             class="nav-cta"
           >
-            <span>Let's Talk</span>
+            <span>Let's Connect</span>
             <lucide-icon [img]="arrowIcon" class="w-4 h-4" aria-hidden="true" />
           </a>
 
@@ -122,6 +119,11 @@ interface NavLinkItem {
         </div>
       </nav>
     </header>
+
+    <app-command-palette
+      [open]="commandPaletteOpen()"
+      (closed)="commandPaletteOpen.set(false)"
+    />
 
     @if (mobileMenuOpen()) {
       <div
@@ -151,15 +153,6 @@ interface NavLinkItem {
           </button>
         </div>
 
-        <div class="mobile-hud-strip mt-4">
-          <span class="font-mono-tech text-xs font-semibold text-slate-900">
-            LVL {{ game.level() }} • {{ game.xp() }} XP
-          </span>
-          <span class="font-mono-tech text-xs text-blue-700 font-semibold">
-            Badges {{ game.unlockedCount() }}/{{ game.totalBadgesCount }}
-          </span>
-        </div>
-
         <ul class="mobile-nav-list" role="list">
           @for (item of navItems; track item.sectionId; let idx = $index) {
             <li>
@@ -181,7 +174,7 @@ interface NavLinkItem {
           (click)="navigateToSection($event, 'contact')"
           class="btn-primary w-full justify-center mt-auto"
         >
-          <span>Let's Talk</span>
+          <span>Let's Connect</span>
           <lucide-icon [img]="arrowIcon" class="w-4 h-4" aria-hidden="true" />
         </a>
       </aside>
@@ -203,7 +196,7 @@ interface NavLinkItem {
       }
 
       .nav-shell--scrolled {
-        background: rgba(250, 249, 246, 0.86);
+        background: rgba(250, 249, 246, 0.88);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
         border-bottom-color: rgba(15, 23, 42, 0.08);
@@ -261,7 +254,7 @@ interface NavLinkItem {
         margin: 0;
         padding: 0.28rem;
         border-radius: var(--radius-full);
-        background: rgba(255, 255, 255, 0.85);
+        background: rgba(255, 255, 255, 0.86);
         border: 1px solid rgba(15, 23, 42, 0.09);
         box-shadow: var(--shadow-sm);
         gap: 0.15rem;
@@ -277,114 +270,92 @@ interface NavLinkItem {
       .nav-link {
         display: inline-flex;
         align-items: center;
-        padding: 0.42rem 0.88rem;
-        font-family: var(--font-body);
+        padding: 0.42rem 0.9rem;
+        border-radius: var(--radius-full);
         font-size: 0.85rem;
         font-weight: 500;
         color: var(--color-text-secondary);
         text-decoration: none;
-        border-radius: var(--radius-full);
-        transition: background 160ms ease, color 160ms ease;
+        transition: color 180ms ease, background 180ms ease;
 
         &:hover {
-          background: rgba(15, 23, 42, 0.04);
           color: #0f172a;
         }
-      }
 
-      .nav-link--active {
-        background: #0f172a;
-        color: #ffffff;
-
-        &:hover {
-          background: #0f172a;
+        &.nav-link--active {
           color: #ffffff;
+          background: #0f172a;
         }
       }
 
       .nav-actions {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.55rem;
       }
 
-      .hud-xp-pill {
+      .cmd-trigger {
         display: none;
         align-items: center;
-        gap: 0.5rem;
-        padding: 0.36rem 0.72rem;
+        gap: 0.25rem;
+        padding: 0.42rem 0.65rem;
         border-radius: var(--radius-full);
-        background: rgba(255, 255, 255, 0.85);
-        border: 1px solid rgba(15, 23, 42, 0.09);
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(15, 23, 42, 0.1);
         font-family: var(--font-mono);
-        font-size: 0.7rem;
+        font-size: 0.68rem;
         font-weight: 600;
-        color: #334155;
-      }
+        color: #475569;
+        cursor: pointer;
+        transition: border-color 160ms ease, color 160ms ease;
 
-      @media (min-width: 1200px) {
-        .hud-xp-pill {
+        @media (min-width: 1024px) {
           display: inline-flex;
         }
-      }
 
-      .hud-lvl {
-        padding: 0.12rem 0.45rem;
-        border-radius: var(--radius-full);
-        background: rgba(37, 99, 235, 0.1);
-        color: #1d4ed8;
-      }
-
-      .hud-xp,
-      .hud-badges {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
+        &:hover {
+          color: #2563eb;
+          border-color: rgba(37, 99, 235, 0.35);
+        }
       }
 
       .nav-cta {
         display: none;
         align-items: center;
-        gap: 0.45rem;
-        padding: 0.56rem 1.15rem;
+        gap: 0.4rem;
+        padding: 0.54rem 1.05rem;
         border-radius: var(--radius-full);
         background: #0f172a;
         color: #ffffff;
         font-family: var(--font-display);
-        font-size: 0.85rem;
+        font-size: 0.83rem;
         font-weight: 600;
         text-decoration: none;
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);
-        transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+        transition: transform 160ms var(--ease-out-expo), background 160ms ease;
+
+        @media (min-width: 640px) {
+          display: inline-flex;
+        }
 
         &:hover {
-          background: #2563eb;
-          box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28);
-        }
-      }
-
-      @media (min-width: 640px) {
-        .nav-cta {
-          display: inline-flex;
+          background: var(--color-accent-primary);
+          transform: translateY(-1px);
         }
       }
 
       .mobile-toggle {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 42px;
-        height: 42px;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
         border-radius: var(--radius-full);
-        background: #ffffff;
-        border: 1px solid var(--color-border-subtle);
-        box-shadow: var(--shadow-sm);
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(15, 23, 42, 0.12);
         color: #0f172a;
         cursor: pointer;
-      }
 
-      @media (min-width: 1024px) {
-        .mobile-toggle {
+        @media (min-width: 1024px) {
           display: none;
         }
       }
@@ -392,8 +363,8 @@ interface NavLinkItem {
       .mobile-backdrop {
         position: fixed;
         inset: 0;
-        z-index: calc(var(--z-drawer) - 1);
-        background: rgba(15, 23, 42, 0.35);
+        z-index: var(--z-drawer);
+        background: rgba(15, 23, 42, 0.36);
         backdrop-filter: blur(4px);
       }
 
@@ -403,19 +374,13 @@ interface NavLinkItem {
         right: 0;
         bottom: 0;
         width: min(340px, 88vw);
-        z-index: var(--z-drawer);
+        z-index: calc(var(--z-drawer) + 1);
+        padding: 1.5rem;
+        background: #faf9f6;
+        border-left: 1px solid var(--color-border);
+        box-shadow: -20px 0 50px rgba(15, 23, 42, 0.12);
         display: flex;
         flex-direction: column;
-        padding: 1.4rem;
-        background: #faf9f6;
-        border-left: 1px solid var(--color-border-subtle);
-        box-shadow: var(--shadow-lg);
-        animation: slideInDrawer 260ms var(--ease-out-expo) forwards;
-      }
-
-      @keyframes slideInDrawer {
-        from { transform: translateX(100%); }
-        to { transform: translateX(0); }
       }
 
       .mobile-drawer-head {
@@ -423,27 +388,13 @@ interface NavLinkItem {
         align-items: center;
         justify-content: space-between;
         padding-bottom: 1rem;
-        border-bottom: 1px solid var(--color-border-subtle);
-      }
-
-      .mobile-drawer-head .mobile-toggle {
-        display: inline-flex;
-      }
-
-      .mobile-hud-strip {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.65rem 0.85rem;
-        border-radius: 10px;
-        background: rgba(37, 99, 235, 0.08);
-        border: 1px solid rgba(37, 99, 235, 0.2);
+        border-bottom: 1px solid var(--color-border);
       }
 
       .mobile-nav-list {
         list-style: none;
-        margin: 1.25rem 0;
-        padding: 0;
+        padding: 1.5rem 0;
+        margin: 0;
         display: flex;
         flex-direction: column;
         gap: 0.45rem;
@@ -452,33 +403,26 @@ interface NavLinkItem {
       .mobile-nav-link {
         display: flex;
         align-items: center;
-        gap: 0.85rem;
-        padding: 0.78rem 0.95rem;
-        border-radius: 10px;
-        text-decoration: none;
+        gap: 0.8rem;
+        padding: 0.72rem 0.9rem;
+        border-radius: 12px;
         font-family: var(--font-display);
-        font-size: 1rem;
-        font-weight: 600;
-        color: var(--color-text-secondary);
-        background: #ffffff;
-        border: 1px solid var(--color-border-subtle);
+        font-size: 1.02rem;
+        font-weight: 500;
+        color: #334155;
+        text-decoration: none;
 
-        &:hover,
         &.mobile-nav-link--active {
-          color: #ffffff;
-          background: #0f172a;
-          border-color: #0f172a;
-
-          .mobile-index {
-            color: #93c5fd;
-          }
+          background: rgba(37, 99, 235, 0.09);
+          color: #1d4ed8;
+          font-weight: 600;
         }
       }
 
       .mobile-index {
         font-family: var(--font-mono);
-        font-size: 0.74rem;
-        color: #2563eb;
+        font-size: 0.7rem;
+        color: #94a3b8;
       }
     `,
   ],
@@ -496,19 +440,19 @@ export class NavbarComponent implements OnInit {
   readonly menuIcon = Menu;
   readonly closeIcon = X;
   readonly arrowIcon = ArrowUpRight;
-  readonly trophyIcon = Trophy;
-  readonly zapIcon = Zap;
+  readonly commandIcon = Command;
 
   readonly isScrolled = signal(false);
   readonly mobileMenuOpen = signal(false);
+  readonly commandPaletteOpen = signal(false);
   readonly isHomeRoute = signal(true);
 
   readonly navItems: NavLinkItem[] = [
     { label: 'Home', sectionId: 'home' },
     { label: 'About', sectionId: 'about' },
-    { label: 'Services', sectionId: 'services' },
-    { label: 'Work', sectionId: 'work' },
-    { label: 'Process', sectionId: 'process' },
+    { label: 'Expertise', sectionId: 'services' },
+    { label: 'Projects', sectionId: 'work' },
+    { label: 'Experience', sectionId: 'experience' },
     { label: 'Contact', sectionId: 'contact' },
   ];
 
@@ -536,7 +480,18 @@ export class NavbarComponent implements OnInit {
 
   @HostListener('document:keydown', ['$event'])
   onDocumentKeydown(event: KeyboardEvent): void {
-    if (!isPlatformBrowser(this.platformId) || !this.mobileMenuOpen()) {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    // Optional Cmd/Ctrl+K quick navigation palette (only when no other modal input conflicts)
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.commandPaletteOpen.update((v) => !v);
+      return;
+    }
+
+    if (!this.mobileMenuOpen()) {
       return;
     }
 
@@ -575,6 +530,10 @@ export class NavbarComponent implements OnInit {
       event.preventDefault();
       first.focus();
     }
+  }
+
+  openCommandPalette(): void {
+    this.commandPaletteOpen.set(true);
   }
 
   toggleMobileMenu(): void {
@@ -629,5 +588,4 @@ export class NavbarComponent implements OnInit {
     const clean = url.split('#')[0].split('?')[0];
     this.isHomeRoute.set(clean === '/' || clean === '');
   }
-
 }

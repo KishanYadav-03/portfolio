@@ -1,37 +1,38 @@
-// Centralized Design System Tokens — Refined Light Editorial & Interactive Studio
+// Centralized Design System Tokens — Warm Architectural Paper + Precision Indigo/Cobalt/Cyan Studio
 
 :root {
-  // Colors — Architectural Warm Paper + Crisp Ink + Cobalt/Violet/Cyan Accents
-  --color-bg-primary: #f5f2e9;
-  --color-bg-secondary: #ebe8de;
-  --color-surface-elevated: #fffdf8;
-  --color-surface-glass: rgba(245, 242, 233, 0.88);
-  --color-surface-subtle: #efede5;
+  // Colors — Light Editorial Studio Canvas + Deep Obsidian Showcase Contrast
+  --color-bg-primary: #faf9f6;
+  --color-bg-secondary: #f2f4f8;
+  --color-surface-elevated: #ffffff;
+  --color-surface-glass: rgba(250, 249, 246, 0.88);
+  --color-surface-subtle: #eff2f6;
+  --color-surface-obsidian: #0d131f;
 
-  --color-ink: #17231f;
-  --color-accent-primary: #c95638;
-  --color-accent-secondary: #a63e2e;
-  --color-accent-cyan: #477a72;
-  --color-accent-gold: #b8793e;
-  --color-accent-emerald: #4f7960;
-  --color-accent-amber: #c27b3e;
-  --color-accent-rose: #b34d43;
+  --color-ink: #0f172a;
+  --color-accent-primary: #2563eb;
+  --color-accent-secondary: #4f46e5;
+  --color-accent-cyan: #0891b2;
+  --color-accent-gold: #d97706;
+  --color-accent-emerald: #059669;
+  --color-accent-amber: #d97706;
+  --color-accent-rose: #be123c;
 
-  --color-text-primary: #17231f;
-  --color-text-secondary: #53615b;
-  --color-text-muted: #748078;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
 
-  --color-border-subtle: rgba(23, 35, 31, 0.1);
-  --color-border-medium: rgba(23, 35, 31, 0.18);
-  --color-border-accent: rgba(201, 86, 56, 0.38);
+  --color-border-subtle: rgba(15, 23, 42, 0.085);
+  --color-border-medium: rgba(15, 23, 42, 0.16);
+  --color-border-accent: rgba(37, 99, 235, 0.34);
   --color-bg: var(--color-bg-primary);
   --color-surface: var(--color-bg-secondary);
   --color-card: var(--color-surface-elevated);
   --color-border: var(--color-border-subtle);
 
-  --gradient-accent: linear-gradient(120deg, #c95638 0%, #d98b52 100%);
-  --gradient-accent-soft: linear-gradient(135deg, rgba(201, 86, 56, 0.09) 0%, rgba(184, 121, 62, 0.05) 100%);
-  --gradient-surface: #fffdf8;
+  --gradient-accent: linear-gradient(125deg, #2563eb 0%, #4f46e5 55%, #0891b2 100%);
+  --gradient-accent-soft: linear-gradient(135deg, rgba(37, 99, 235, 0.09) 0%, rgba(8, 145, 178, 0.06) 100%);
+  --gradient-surface: #ffffff;
 
   // Typography
   --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -42,11 +43,11 @@
   --text-sm: clamp(0.84rem, 0.8rem + 0.18vw, 0.92rem);
   --text-base: clamp(0.96rem, 0.93rem + 0.2vw, 1.05rem);
   --text-lg: clamp(1.08rem, 1.02rem + 0.35vw, 1.24rem);
-  --text-xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.52rem);
-  --text-2xl: clamp(1.55rem, 1.32rem + 1.1vw, 2.2rem);
-  --text-3xl: clamp(2.05rem, 1.62rem + 2vw, 3.15rem);
-  --text-4xl: clamp(2.4rem, 1.8rem + 3vw, 4.4rem);
-  --text-hero: clamp(2.45rem, 1.65rem + 3.5vw, 4.85rem);
+  --text-xl: clamp(1.24rem, 1.14rem + 0.45vw, 1.48rem);
+  --text-2xl: clamp(1.52rem, 1.3rem + 1.05vw, 2.15rem);
+  --text-3xl: clamp(2.05rem, 1.6rem + 1.95vw, 3.05rem);
+  --text-4xl: clamp(2.4rem, 1.8rem + 3vw, 4.35rem);
+  --text-hero: clamp(2.35rem, 1.6rem + 3.2vw, 4.25rem);
 
   // Spacing
   --space-1: 0.25rem;
@@ -61,9 +62,9 @@
   --space-16: 4rem;
   --space-20: 5rem;
   --space-24: 6rem;
-  --space-section: clamp(4.5rem, 3.5rem + 4.5vw, 7.5rem);
+  --space-section: clamp(4.25rem, 3.2rem + 4.2vw, 7rem);
   --container-max: 1280px;
-  --container-px: clamp(1.15rem, 3vw, 2.5rem);
+  --container-px: clamp(1.1rem, 3vw, 2.5rem);
 
   // Border Radius
   --radius-xs: 6px;
@@ -73,18 +74,18 @@
   --radius-xl: 24px;
   --radius-full: 9999px;
 
-  // Refined Studio Elevation (replaces heavy cartoon drop-shadows)
-  --shadow-sm: 0 1px 2px rgba(23, 35, 31, 0.04), 0 4px 12px rgba(23, 35, 31, 0.025);
-  --shadow-md: 0 4px 16px rgba(23, 35, 31, 0.055), 0 12px 32px rgba(23, 35, 31, 0.035);
-  --shadow-lg: 0 12px 36px rgba(23, 35, 31, 0.075), 0 24px 60px rgba(23, 35, 31, 0.05);
-  --shadow-glow-primary: 0 12px 30px rgba(201, 86, 56, 0.14);
-  --shadow-glow-violet: 0 12px 30px rgba(201, 86, 56, 0.1);
+  // Elevation
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.055), 0 14px 34px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 14px 38px rgba(15, 23, 42, 0.08), 0 24px 60px rgba(15, 23, 42, 0.055);
+  --shadow-glow-primary: 0 12px 30px rgba(37, 99, 235, 0.16);
+  --shadow-glow-violet: 0 12px 30px rgba(79, 70, 229, 0.14);
 
   // Animation Durations & Easing
-  --duration-fast: 150ms;
+  --duration-fast: 160ms;
   --duration-base: 260ms;
-  --duration-slow: 500ms;
-  --duration-cinematic: 800ms;
+  --duration-slow: 480ms;
+  --duration-cinematic: 780ms;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-sine: cubic-bezier(0.37, 0, 0.63, 1);

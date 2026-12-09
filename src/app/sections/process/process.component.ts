@@ -29,7 +29,7 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         <div class="process-head" appReveal>
           <div>
             <div class="flex flex-wrap items-center gap-3">
-              <span class="section-kicker">07 / HOW I WORK</span>
+              <span class="section-kicker">09 / ENGINEERING PROCESS</span>
               <span class="quest-badge">6-STAGE DELIVERY CADENCE</span>
             </div>
             <h2 id="process-heading" class="heading-section mt-4">
@@ -97,7 +97,9 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
   styles: [
     `
       .process-section {
-        background: var(--color-bg);
+        background: var(--color-surface);
+        border-top: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
       }
 
       .process-head {

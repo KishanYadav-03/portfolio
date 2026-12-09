@@ -1,4 +1,3 @@
-
 import { Component, Input, signal } from '@angular/core';
 import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
 
@@ -58,6 +57,30 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                 </div>
               }
 
+              @case ('voice-ai') {
+                <div class="ui-analytics">
+                  <div class="wave-panel">
+                    <div class="flex items-center justify-between text-[10px] font-mono-tech text-cyan-800 font-medium uppercase tracking-wider">
+                      <span>Simulated AudioSocket + VAD Pipeline</span>
+                      <span class="text-emerald-700">Full-Duplex</span>
+                    </div>
+                    <div class="mini-waves" aria-hidden="true">
+                      @for (i of [1,2,3,4,5,6,7,8,9,10,11,12]; track i) {
+                        <span [style.--delay]="i * 65 + 'ms'"></span>
+                      }
+                    </div>
+                  </div>
+                  <div class="rag-flow">
+                    @for (stage of ['Phone Call', 'Asterisk', 'VAD / STT', 'LLM', 'TTS', 'Caller']; track stage; let last = $last) {
+                      <span class="rag-stage">{{ stage }}</span>
+                      @if (!last) {
+                        <span class="rag-sep">→</span>
+                      }
+                    }
+                  </div>
+                </div>
+              }
+
               @case ('healthcare-voice') {
                 <div class="ui-healthcare">
                   <div class="hc-cal">
@@ -71,12 +94,12 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                       <span class="slot">02:00 PM</span>
                     </div>
                     <div class="hc-confirm">
-                      Booking Confirmed • Cardiology • Intake Recorded
+                      Demonstration Confirmed • Cardiology • Staff Transfer Ready
                     </div>
                   </div>
                   <div class="hc-dialog">
                     <div class="msg msg-in">Patient: Need a Cardiology follow-up tomorrow morning.</div>
-                    <div class="msg msg-out">Assistant: Confirmed 10:30 AM. Say "staff" anytime to transfer.</div>
+                    <div class="msg msg-out">Assistant: Slot 10:30 AM held. Say "staff" anytime to transfer.</div>
                   </div>
                 </div>
               }
@@ -92,8 +115,8 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                     }
                   </div>
                   <div class="rag-preview-box">
-                    <div class="text-[10px] font-mono-tech text-violet-700 font-medium uppercase tracking-wider">
-                      FAISS + LangGraph Retrieval
+                    <div class="text-[10px] font-mono-tech text-indigo-700 font-medium uppercase tracking-wider">
+                      FAISS + LangGraph Retrieval (Illustrative)
                     </div>
                     <div class="text-xs text-slate-600 mt-1.5 leading-relaxed">
                       Top semantic chunks grounded with source references across OpenAI, Groq, or local Ollama runtimes.
@@ -106,7 +129,7 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                 <div class="ui-analytics">
                   <div class="timeline-card">
                     <div class="text-[10px] font-mono-tech text-cyan-800 font-medium uppercase tracking-wider">
-                      Diarized Audio Timeline (EN / HI)
+                      Simulated Diarized Audio Timeline (EN / HI)
                     </div>
                     <div class="diar-row mt-2.5">
                       <span class="spk">Agent</span>
@@ -120,11 +143,11 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                   <div class="score-grid">
                     <div class="score-box">
                       <span class="label">Tone &amp; Opening</span>
-                      <span class="val">Evaluated</span>
+                      <span class="val">Checked</span>
                     </div>
                     <div class="score-box">
                       <span class="label">Resolution</span>
-                      <span class="val">Example</span>
+                      <span class="val">Verified</span>
                     </div>
                     <div class="score-box">
                       <span class="label">Deliverable</span>
@@ -134,25 +157,69 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
                 </div>
               }
 
-              @case ('business-app') {
+              @case ('hospital-management') {
                 <div class="ui-erp">
                   <div class="erp-toolbar">
-                    <span class="erp-pill">RBAC Active</span>
-                    <span class="erp-pill">Server Pagination</span>
-                    <span class="erp-pill">PDF / CSV Export</span>
+                    <span class="erp-pill">JWT Auth</span>
+                    <span class="erp-pill">Multi-Location</span>
+                    <span class="erp-pill">Doctor Roster</span>
+                    <span class="erp-pill">Role-Menu Permissions</span>
                   </div>
                   <div class="erp-table">
                     <div class="erp-row erp-head">
-                      <span>Module</span><span>Role Scope</span><span>Status</span>
+                      <span>Module</span><span>Role Access</span><span>Workflow</span>
                     </div>
                     <div class="erp-row">
-                      <span>Operations Ledger</span><span>Admin / Ops</span><span class="text-emerald-700 font-medium">Synced</span>
+                      <span>Weekly Availability</span><span>Doctor / Admin</span><span class="text-blue-700 font-medium">Scheduled</span>
                     </div>
                     <div class="erp-row">
-                      <span>User Access Matrix</span><span>Supervisor</span><span class="text-blue-700 font-medium">Enforced</span>
+                      <span>Appointment Desk</span><span>Receptionist</span><span class="text-emerald-700 font-medium">Queue Active</span>
                     </div>
                     <div class="erp-row">
-                      <span>Audit Reports</span><span>Finance</span><span class="text-cyan-700 font-medium">Exportable</span>
+                      <span>Procurement &amp; Dept</span><span>Operations</span><span class="text-cyan-700 font-medium">Auditable</span>
+                    </div>
+                  </div>
+                </div>
+              }
+
+              @case ('green-network') {
+                <div class="ui-erp">
+                  <div class="erp-toolbar">
+                    <span class="erp-pill">Corporate Website</span>
+                    <span class="erp-pill">Product Showcase</span>
+                    <span class="erp-pill">Responsive Grid</span>
+                  </div>
+                  <div class="rag-preview-box">
+                    <div class="text-[10px] font-mono-tech text-emerald-700 font-medium uppercase tracking-wider">
+                      green-network.in • Public Live Showcase
+                    </div>
+                    <div class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                      Structured product categories, clear brand navigation, and multi-device responsiveness across desktop and mobile.
+                    </div>
+                  </div>
+                </div>
+              }
+
+              @case ('business-app') {
+                <div class="ui-erp">
+                  <div class="erp-toolbar">
+                    <span class="erp-pill">Configurable Audits</span>
+                    <span class="erp-pill">Yes/No/Fatal/ZTP</span>
+                    <span class="erp-pill">Locked Submission</span>
+                    <span class="erp-pill">PDF Export</span>
+                  </div>
+                  <div class="erp-table">
+                    <div class="erp-row erp-head">
+                      <span>Audit Record</span><span>Evaluation</span><span>State</span>
+                    </div>
+                    <div class="erp-row">
+                      <span>Checklist Form v2</span><span>Remarks + Score</span><span class="text-emerald-700 font-medium">Final Locked</span>
+                    </div>
+                    <div class="erp-row">
+                      <span>Draft Evaluation</span><span>Pending Review</span><span class="text-blue-700 font-medium">Editable</span>
+                    </div>
+                    <div class="erp-row">
+                      <span>PDF &amp; Email Dispatch</span><span>Stakeholders</span><span class="text-cyan-700 font-medium">Generated</span>
                     </div>
                   </div>
                 </div>
@@ -168,26 +235,17 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
       .mockup-stage {
         position: relative;
         width: 100%;
-        padding: clamp(0.65rem, 1.6vw, 1.1rem);
-        border-radius: 4px;
-        background:
-          radial-gradient(ellipse at 70% 5%, rgba(201, 86, 56, 0.2), transparent 42%),
-          #17231f;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 24px 60px rgba(23, 35, 31, 0.18);
-        transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 450ms ease;
-      }
-
-      .mockup-stage:hover {
-        transform: perspective(1200px) rotateY(-1deg) translateY(-3px);
-        box-shadow: 0 30px 70px rgba(23, 35, 31, 0.22);
+        padding: 0.75rem;
+        border-radius: 20px;
+        background: radial-gradient(120% 100% at 15% 0%, rgba(37, 99, 235, 0.06) 0%, rgba(241, 245, 249, 0.85) 100%);
+        border: 1px solid rgba(15, 23, 42, 0.07);
       }
 
       .studio-window {
-        border-radius: 3px;
-        background: #f9f7f0;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.36);
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.09);
+        box-shadow: 0 22px 44px -16px rgba(15, 23, 42, 0.14);
         overflow: hidden;
       }
 
@@ -197,8 +255,8 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
         justify-content: space-between;
         gap: 0.75rem;
         padding: 0.6rem 0.95rem;
-        background: #edeae2;
-        border-bottom: 1px solid rgba(23, 35, 31, 0.08);
+        background: #f8fafc;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.07);
       }
 
       .chrome-dots {
@@ -214,14 +272,14 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
 
       .chrome-badge {
         font-family: var(--font-mono);
-        font-size: 0.64rem;
+        font-size: 0.62rem;
         font-weight: 500;
         letter-spacing: 0.04em;
-        color: #53615b;
+        color: #475569;
         padding: 0.15rem 0.5rem;
         border-radius: 9999px;
-        background: rgba(255, 253, 248, 0.76);
-        border: 1px solid rgba(23, 35, 31, 0.1);
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.09);
       }
 
       .chrome-body {
@@ -372,11 +430,11 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
       .rag-stage {
         padding: 0.32rem 0.56rem;
         border-radius: 7px;
-        background: rgba(109, 40, 217, 0.07);
-        border: 1px solid rgba(109, 40, 217, 0.18);
+        background: rgba(79, 70, 229, 0.07);
+        border: 1px solid rgba(79, 70, 229, 0.18);
         font-family: var(--font-mono);
         font-size: 0.66rem;
-        color: #5b21b6;
+        color: #3730a3;
       }
 
       .rag-sep {
@@ -406,7 +464,7 @@ import { ProjectVisualVariant } from '../../../core/models/portfolio.models';
 
       .bar-blue {
         width: 68%;
-        background: linear-gradient(90deg, #2563eb, #6d28d9);
+        background: linear-gradient(90deg, #2563eb, #4f46e5);
       }
 
       .bar-cyan {
@@ -489,19 +547,9 @@ export class ProjectMockupComponent {
   @Input({ required: true }) variant!: ProjectVisualVariant;
   @Input({ required: true }) projectTitle!: string;
   @Input() previewBadge = 'Illustrative Preview • Simulated Data';
+  @Input() thumbnailUrl?: string;
+
   readonly thumbnailFailed = signal(false);
-
-  private currentThumbnailUrl?: string;
-
-  @Input()
-  set thumbnailUrl(value: string | undefined) {
-    this.currentThumbnailUrl = value;
-    this.thumbnailFailed.set(false);
-  }
-
-  get thumbnailUrl(): string | undefined {
-    return this.currentThumbnailUrl;
-  }
 
   onThumbnailError(): void {
     this.thumbnailFailed.set(true);
