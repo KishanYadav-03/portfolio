@@ -116,27 +116,53 @@ import { RevealOnScrollDirective } from '../../shared/directives/reveal-on-scrol
         position: relative;
         display: grid;
         grid-template-columns: 1fr;
-        gap: 1.35rem;
+        gap: 1.25rem;
         align-items: stretch;
       }
 
       @media (min-width: 768px) {
         .exp-timeline {
-          grid-template-columns: repeat(2, 1fr);
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
 
-      @media (min-width: 1180px) {
+      @media (min-width: 1024px) {
         .exp-timeline {
-          grid-template-columns: repeat(4, 1fr);
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 1.15rem;
+        }
+      }
+
+      .exp-spine {
+        display: none;
+      }
+
+      @media (min-width: 1024px) {
+        .exp-spine {
+          display: block;
+          position: absolute;
+          top: 2.35rem;
+          left: 3rem;
+          right: 3rem;
+          height: 1px;
+          background: linear-gradient(
+            90deg,
+            rgba(37, 99, 235, 0.18),
+            rgba(14, 165, 233, 0.35),
+            rgba(37, 99, 235, 0.18)
+          );
+          pointer-events: none;
+          z-index: 0;
         }
       }
 
       .exp-card {
         position: relative;
+        z-index: 1;
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        padding: 1.45rem;
+        padding: 1.35rem;
         border-radius: var(--radius-lg);
         background: #ffffff;
         border: 1px solid var(--color-border);
