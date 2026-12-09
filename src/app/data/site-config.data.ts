@@ -35,7 +35,7 @@ export const SITE_CONFIG: SiteConfig = {
     // Vercel serverless endpoint handles verified background email delivery when env vars are set;
     // optionally set `emailParts: ['local', 'domain.com']` for direct mailto / Gmail compose fallback.
     email: undefined,
-    emailParts: undefined,
+    emailParts: ['ykishan016', 'gmail.com'],
     formEndpointUrl: '/api/contact',
     phone: '+91 6392050022',
     linkedinUrl: 'https://www.linkedin.com/in/kishan-yadav-111911192/',

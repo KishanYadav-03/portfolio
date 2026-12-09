@@ -1,8 +1,10 @@
 /**
  * Vercel Serverless Function: /api/contact
  * Enforces server-side anti-spam checks and delivers portfolio enquiries via
- * Resend, Brevo, or Web3Forms using encrypted Vercel Environment Variables.
+ * Gmail SMTP (Nodemailer), Resend, Brevo, or Web3Forms using encrypted Vercel Environment Variables.
  */
+
+import nodemailer from 'nodemailer';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -127,11 +129,34 @@ export default async function handler(req, res) {
   `;
 
   const toEmail = process.env.CONTACT_TO_EMAIL;
+  const gmailUser = process.env.GMAIL_USER;
+  const gmailPass = String(process.env.GMAIL_APP_PASSWORD ?? '').replace(/\s+/g, '');
   const resendKey = process.env.RESEND_API_KEY;
   const brevoKey = process.env.BREVO_API_KEY;
   const web3FormsKey = process.env.WEB3FORMS_ACCESS_KEY;
 
   try {
+    if (gmailUser && gmailPass) {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: {
+          user: gmailUser,
+          pass: gmailPass,
+        },
+      });
+
+      await transporter.sendMail({
+        from: { name: 'Portfolio Contact', address: gmailUser },
+        to: toEmail || gmailUser,
+        replyTo: { name: fullName, address: workEmail },
+        subject,
+        text: textBody,
+        html: htmlBody,
+      });
+
+      return res.status(200).json({ ok: true, provider: 'gmail' });
+    }
+
     if (resendKey && toEmail) {
       const fromEmail = process.env.CONTACT_FROM_EMAIL || 'Portfolio <onboarding@resend.dev>';
       const providerRes = await fetch('https://api.resend.com/emails', {
